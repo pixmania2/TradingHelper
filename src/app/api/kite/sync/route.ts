@@ -5,7 +5,7 @@ import type { KiteSync } from "@/lib/kite/types";
 
 interface RawHolding { tradingsymbol: string; exchange: string; quantity: number; t1_quantity?: number; average_price: number; last_price: number; close_price?: number; day_change_percentage?: number }
 interface RawTrade { trade_id: string; order_id: string; tradingsymbol: string; exchange: string; transaction_type: "BUY" | "SELL"; quantity: number; average_price: number; product: string; fill_timestamp?: string; exchange_timestamp?: string }
-interface RawPositions { net?: { tradingsymbol: string; exchange: string; product: string; last_price: number }[] }
+interface RawPositions { net?: { tradingsymbol: string; exchange: string; product: string; last_price: number; quantity?: number; average_price?: number; close_price?: number }[] }
 interface RawMargins { net?: number }
 interface RawProfile { user_shortname?: string; user_id?: string }
 
@@ -37,7 +37,13 @@ export async function POST() {
       user: prof.user_shortname || prof.user_id || "",
       cash: typeof funds?.net === "number" ? funds.net : null,
       positions: (pos?.net || []).filter((x) => x.product === "CNC" && x.last_price > 0 && (x.exchange === "NSE" || x.exchange === "BSE")).map((x) => ({ sym: x.tradingsymbol, ltp: x.last_price })),
-      holdings: h.map((x) => ({ sym: x.tradingsymbol, exchange: x.exchange, qty: (x.quantity || 0) + (x.t1_quantity || 0), avg: x.average_price, ltp: x.last_price, close: x.close_price ?? null, dayPct: x.day_change_percentage ?? null })),
+      holdings: [
+        ...h.map((x) => ({ sym: x.tradingsymbol, exchange: x.exchange, qty: (x.quantity || 0) + (x.t1_quantity || 0), avg: x.average_price, ltp: x.last_price, close: x.close_price ?? null, dayPct: x.day_change_percentage ?? null })),
+        // Delivery buys sit under Positions until they settle (about a day); count them so Kite and the desk line up.
+        ...(pos?.net || []).filter((x) => x.product === "CNC" && (x.quantity || 0) > 0 && (x.exchange === "NSE" || x.exchange === "BSE") && !h.some((y) => y.tradingsymbol === x.tradingsymbol))
+          .map((x) => ({ sym: x.tradingsymbol, exchange: x.exchange, qty: x.quantity || 0, avg: x.average_price || 0, ltp: x.last_price, close: x.close_price || null,
+            dayPct: x.close_price ? (x.last_price / x.close_price - 1) * 100 : null, settling: true })),
+      ],
       trades: t.filter((x) => x.product === "CNC").map((x) => ({ id: x.trade_id, order: x.order_id, sym: x.tradingsymbol, exchange: x.exchange, side: x.transaction_type, qty: x.quantity, price: x.average_price, at: x.fill_timestamp || x.exchange_timestamp || "" })),
     };
     return NextResponse.json(body);

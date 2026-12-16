@@ -1,3 +1,3 @@
-export interface KiteHolding { sym: string; exchange: string; qty: number; avg: number; ltp: number; close: number | null; dayPct: number | null }
+export interface KiteHolding { sym: string; exchange: string; qty: number; avg: number; ltp: number; close: number | null; dayPct: number | null; /** Bought recently: still under Positions until it settles into holdings. */ settling?: boolean }
 export interface KiteTrade { id: string; order: string; sym: string; exchange: string; side: "BUY" | "SELL"; qty: number; price: number; at: string }
 export interface KiteSync { at: string; user: string; holdings: KiteHolding[]; trades: KiteTrade[]; /** Equity funds free to use (Kite "net"), null if Kite did not share it. */ cash: number | null; /** Last prices for today's positions (buys show here until they settle into holdings). */ positions?: { sym: string; ltp: number }[] }

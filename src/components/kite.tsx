@@ -196,7 +196,7 @@ export function KitePanel() {
             return (
               <div key={s} className="flex items-center gap-3 rounded-xl bg-panel2 px-3 py-2">
                 <SymBadge sym={s} size="size-8" />
-                <div className="min-w-0 flex-1"><b>{s}</b><p className="text-xs text-mute">Kite {kq} · desk {aq}{h ? ` · last ${inr(h.ltp, 2)}` : ""}</p></div>
+                <div className="min-w-0 flex-1"><b>{s}</b><p className="text-xs text-mute">Kite {kq}{h?.settling ? " (settling)" : ""} · desk {aq}{h ? ` · last ${inr(h.ltp, 2)}` : ""}</p></div>
                 {h?.dayPct != null && <span className={cx("num text-sm", h.dayPct >= 0 ? "text-ok" : "text-hot")}>{h.dayPct >= 0 ? "+" : ""}{h.dayPct.toFixed(2)}%</span>}
                 <Tag tone={ok ? "ok" : "warn"}>{ok ? "Matches" : "Differs"}</Tag>
               </div>
