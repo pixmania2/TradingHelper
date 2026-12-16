@@ -1,0 +1,124 @@
+import { addD, addY, diff, fd, today } from "./format";
+import type { Capital, DeskEvent, Idea, Item, Lot, Plan, Sell, Settings, Stage, Trade } from "./types";
+
+export type Items = Map<string, Item>;
+
+export const all = <T extends Item>(items: Items, type: T["type"]) =>
+  [...items.values()].filter((x): x is T => x.type === type);
+
+export const cfg = (items: Items): Settings =>
+  Object.assign({ id: "settings", type: "settings", holdDays: 60, validDays: 1, capital: 0, maxPct: 10 }, items.get("settings") || {}) as Settings;
+
+export const openLots = (items: Items) =>
+  all<Lot>(items, "lot").filter((l) => l.qty > 0).sort((a, b) => (a.date < b.date ? -1 : 1));
+
+export const px = (items: Items, sym: string) => {
+  const p = items.get("px_" + sym);
+  return p && p.type === "px" ? p.ltp : null;
+};
+
+export function lotInfo(items: Items, l: Pick<Lot, "date">) {
+  const c = cfg(items), t = today();
+  const el = addD(l.date, c.holdDays), lt = addD(addY(l.date, 1), 1);
+  return { el, lt, left: diff(t, el), held: diff(l.date, t), ok: t >= el, ltcg: t >= lt };
+}
+
+export const STAGES: Stage[] = ["Planned", "Pre-cleared", "Order entered", "Executed"];
+const OLD: Record<string, Stage> = { Requested: "Planned", Approved: "Pre-cleared", Rejected: "Cancelled", Expired: "Planned" };
+export function tradeInfo(c: Trade) {
+  const st = (OLD[c.status] || c.status || "Planned") as Stage;
+  const pre = c.preDate || c.apprDate;
+  const lapsed = (st === "Pre-cleared" || st === "Order entered") && !!pre && pre < today();
+  return { st, lapsed, pre };
+}
+export const isOpen = (st: Stage) => st === "Planned" || st === "Pre-cleared" || st === "Order entered";
+/** Stages for this desk: without pre-clearance the Pre-cleared step is skipped. */
+export const stagesFor = (preclear = true): Stage[] => (preclear ? STAGES : STAGES.filter((s) => s !== "Pre-cleared"));
+export const nextStage = (st: Stage, preclear = true) => { const s = stagesFor(preclear); const i = s.indexOf(st); return i < 0 ? s[1] : s[i + 1]; };
+export const nextLabel = (st: Stage, preclear = true) => { const nx = nextStage(st, preclear); return nx === "Executed" ? "Executed" : "→ " + nx; };
+export const needsPreclear = (items: Items) => cfg(items).preclear !== false;
+
+export function eligibleQty(items: Items, sym: string, date: string) {
+  let ok = 0, lock = 0, next: string | null = null;
+  for (const l of openLots(items).filter((l) => l.sym === sym)) {
+    const e = lotInfo(items, l).el;
+    if (date >= e) ok += l.qty; else { lock += l.qty; if (!next || e < next) next = e; }
+  }
+  return { ok, lock, next };
+}
+
+/** Matches a sale against open lots oldest first. Returns the writes to make and any unmatched quantity. */
+export function fifoSell(items: Items, a: { sym: string; qty: number; price: number; date: string; nifty?: number | null; ref?: string; tids?: string[] }) {
+  let left = a.qty;
+  const writes: Item[] = [];
+  for (const l of openLots(items).filter((l) => l.sym === a.sym && l.date <= a.date)) {
+    if (left <= 0) break;
+    const q = Math.min(l.qty, left);
+    left -= q;
+    writes.push({ type: "sell", id: "", sym: a.sym, qty: q, price: a.price, date: a.date, buyPrice: l.price, buyDate: l.date,
+      niftyBuy: l.nifty || null, niftySell: a.nifty || null, ref: a.ref || "", tids: a.tids || [] } as Sell);
+    writes.push({ ...l, qty: +(l.qty - q).toFixed(4) });
+  }
+  return { writes, left };
+}
+
+export interface UpcomingEvent { date: string; sym?: string; kind: string; note?: string; auto?: boolean; id?: string }
+export function events(items: Items): UpcomingEvent[] {
+  const out: UpcomingEvent[] = [], t = today(), c = cfg(items);
+  for (const l of openLots(items)) {
+    const i = lotInfo(items, l);
+    if (!i.ok) out.push({ date: i.el, sym: l.sym, kind: "Sell-eligible", auto: true, note: `${l.qty} sh bought ${fd(l.date)} come out of the ${c.holdDays}-day lock` });
+    if (!i.ltcg) out.push({ date: i.lt, sym: l.sym, kind: "Long-term", auto: true, note: `${l.qty} sh cross 12 months: gains taxed as LTCG instead of STCG` });
+  }
+  for (const e of all<DeskEvent>(items, "event")) out.push(e);
+  return out.filter((e) => e.date >= t).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+}
+
+export const planBought = (items: Items, sym: string) =>
+  all<Lot>(items, "lot").filter((l) => l.sym === sym).reduce((a, l) => a + (l.orig || l.qty), 0);
+
+export const plan = (items: Items) => items.get("plan") as Plan | undefined;
+
+export function kpis(items: Items) {
+  const lots = openLots(items), c = cfg(items);
+  const locked = lots.filter((l) => !lotInfo(items, l).ok);
+  const pending = all<Trade>(items, "clr").filter((x) => isOpen(tradeInfo(x).st));
+  const next = locked.map((l) => ({ l, i: lotInfo(items, l) })).sort((a, b) => a.i.left - b.i.left)[0];
+  let inv = 0, val = 0, miss = 0;
+  for (const l of lots) { inv += l.qty * l.price; const p = px(items, l.sym); if (p) val += l.qty * p; else { val += l.qty * l.price; miss++; } }
+  return { lots, locked, pending, next, inv, val, miss, holdDays: c.holdDays };
+}
+
+export const IDEA_STATUS: Idea["status"][] = ["Watching", "Ready", "Bought", "Dropped"];
+export const KINDS = ["Stock", "Bond", "IPO"] as const;
+
+/** Money set aside for investing, and where it sits now. */
+export function capitalInfo(items: Items) {
+  const P = plan(items), c = cfg(items);
+  let entries = all<Capital>(items, "capital").sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  const base = P?.budget || c.capital || 0;
+  const virtualBase = !entries.length && base > 0;
+  if (virtualBase) entries = [{ id: "", type: "capital", date: P?.created || today(), amount: base, note: "Starting capital" }];
+  const isOut = (e: Capital) => e.kind === "withdraw";
+  const total = entries.reduce((a, e) => a + (isOut(e) ? (e.done ? -e.amount : 0) : e.amount || 0), 0);
+  const upcoming = entries.filter((e) => isOut(e) && !e.done).sort((a, b) => ((a.by || "") < (b.by || "") ? -1 : 1));
+  const reserved = upcoming.reduce((a, e) => a + e.amount, 0);
+  const invested = openLots(items).reduce((a, l) => a + l.qty * l.price, 0);
+  const realised = all<Sell>(items, "sell").reduce((a, s) => a + (s.price - s.buyPrice) * s.qty, 0);
+  const planned = (P?.items || []).reduce((a, i) => a + Math.max(0, i.qty - planBought(items, i.sym)) * (i.entryHigh || 0), 0);
+  const budget = P?.budget || 0;
+  const forPlan = total - reserved;
+  const gap = P ? forPlan - budget : 0;
+  const waiting = Math.max(0, gap);
+  // Idle cash read from Zerodha on the last Kite sync wins over the cash worked out from entries.
+  const ks = items.get("kite_sync") as unknown as { cash?: number; cashAt?: string } | undefined;
+  const zerodhaCash = typeof ks?.cash === "number" ? ks.cash : null;
+  const zerodhaAt = zerodhaCash != null ? ks?.cashAt || null : null;
+  const cash = zerodhaCash ?? total + realised - invested;
+  const actual = zerodhaCash != null ? invested + zerodhaCash : null;
+  const toFund = zerodhaCash != null ? Math.max(0, planned + reserved - zerodhaCash) : 0;
+  const spare = Math.max(0, cash - planned - waiting - reserved);
+  let run = 0;
+  const withdrawals = upcoming.map((e) => { run += e.amount; return { e, days: e.by ? diff(today(), e.by) : null, fromCash: Math.min(e.amount, Math.max(0, cash - (run - e.amount))), needsSelling: Math.max(0, run - Math.max(0, cash)) - Math.max(0, run - e.amount - Math.max(0, cash)) }; });
+  return { entries, virtualBase, total, invested, realised, planned, waiting, cash, spare, budget, reserved, withdrawals, gap, zerodhaCash, zerodhaAt, actual, toFund };
+}

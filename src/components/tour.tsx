@@ -1,0 +1,115 @@
+"use client";
+import { useCallback, useEffect, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
+import { useDesk } from "@/lib/store";
+import { demoName, endDemo, startDemo, type Persona } from "@/lib/demo";
+import { cx } from "./ui";
+
+interface Step { path: string; title: string; body: string; find?: RegExp; tip?: string }
+
+const RUNS = "Every Monday at 8:37 AM Claude does a full check: is the plan on track, what to buy or sell this week (exact quantity and price range), reminders, and calendar alerts. Tuesday to Friday at 8:47 AM it writes a short market brief. It posts in your chat only when something needs you: new money, a withdrawal coming up, a profile change, or real news on your stocks.";
+
+const NEW: Step[] = [
+  { path: "/", title: "Welcome to Asha's desk", body: "Asha works at a financial firm. Every trade needs pre-clearance from her employer and must be held at least 60 days. Trade desk keeps her plan, her trades and those rules in one place, on her phone. This tour walks through each part; everything you tap is sample data." },
+  { path: "/", title: "Your day at a glance", find: /^Trade desk$/, body: "The header greets you and shows the numbers that matter: how many lots are still in the 60-day lock, how many are free to sell, trades in progress, the next unlock date, and your return so far." },
+  { path: "/", title: "Needs your attention", find: /Needs your attention/, body: "Anything waiting on you shows here first. NTPC was pre-cleared this morning, and approval lapses at the end of the day. Each card has a button for the next step.", tip: "Try it: tap “Order entered” on NTPC." },
+  { path: "/", title: "Capital and withdrawals", find: /Capital for investing|Actual capital/, body: "How much money is in play: invested, planned to buy, set aside and spare. Asha added a ₹10,000 bonus yesterday and needs ₹8,000 for a car in a few weeks, so ₹2,000 is new money waiting to be planned. The next morning run folds both into the plan.", tip: "Try “Add money” or “Take out”." },
+  { path: "/", title: "The plan", find: /^The plan$/, body: "One stable, long-horizon plan instead of daily noise. Each line has an exact quantity, entry price range, target and review level. “Plan updates” records every change and why, so nothing shifts silently." },
+  { path: "/", title: "Claude's morning runs", find: /Plan check/, body: RUNS },
+  { path: "/market", title: "Market brief", find: /Market brief/, body: "The weekday brief: index levels, what moved and why, flows, and a short note on any of your own stocks with news. You can keep your own journal underneath." },
+  { path: "/trades", title: "Trade pipeline", find: /^Buying$/, body: "Every trade moves through Planned → Pre-cleared → Order entered → Executed. Pre-clearance is valid for the same day only, so anything stuck from an earlier day is flagged. Executed buys become lots and start the 60-day clock.", tip: "Try moving BEL along, or tap “New trade”." },
+  { path: "/holdings", title: "Holdings and the 60-day lock", find: /Lots and lock dates/, body: "Each buy is its own lot with its own unlock date. Sales only use lots past the lock, oldest first, so you never break the rule by accident. Closed trades show the return against the Nifty." },
+  { path: "/holdings", title: "Connect Zerodha Kite", find: /Sync from Kite|Connected to Kite/, body: "A read-only link to Zerodha: it brings in live prices, today's fills and your idle cash. It can never place, change or cancel orders.", tip: "Try it: “Log in to Kite”, then “Sync now”, then “Add to desk” to record today's NTPC fill." },
+  { path: "/ideas", title: "Ideas and watchlist", find: /Ideas and watchlist/, body: "Park ideas with a thesis, entry, target and stop. Mark one Ready and it appears on Home with a button to start the trade." },
+  { path: "/upcoming", title: "Upcoming dates", find: /^Upcoming$/, body: "Unlock dates, the day each lot turns long-term for tax, results and dividends. The same alerts go to a Google Calendar so your phone reminds you." },
+  { path: "/profile", title: "Investor profile", find: /Investor profile/, body: "Risk appetite, horizon, goal, sectors you like or avoid, emergency fund, and notes. When it changes, the next morning run re-tunes the plan to match." },
+  { path: "/setup", title: "Your rules", find: /^Setup$/, body: "Pre-clearance on or off, minimum holding days, max per stock. Family members can use the same app with their own login and their own rules." },
+];
+const PRO: Step[] = [
+  { path: "/", title: "Welcome to Ravi's desk", body: "Ravi has traded for years, with no employer rules. He doesn't need a starter plan; he wants to manage what he owns and find better places for new money. Same app, different settings." },
+  { path: "/", title: "Your day at a glance", find: /^Trade desk$/, body: "Without a holding rule, the header shows stocks held, current value, trades in progress and overall return instead of lock timers." },
+  { path: "/", title: "Portfolio review", find: /^Portfolio review$/, body: "Every week Claude reviews each holding and gives a call (Hold, Add, Trim or Exit) with a reason, flags concentration risk, and suggests tax-aware moves like booking losses against gains." },
+  { path: "/", title: "Ideas that fit him", find: /Worth a look/, body: "New ideas picked for his profile (sectors he likes, risk and horizon), each with an entry range, target and suggested size." },
+  { path: "/", title: "Capital", find: /Capital for investing|Actual capital/, body: "Money added or set aside to withdraw. After a Kite sync, idle cash in Zerodha shows as actual capital." },
+  { path: "/", title: "Claude's morning runs", find: /^Portfolio review$/, body: RUNS },
+  { path: "/trades", title: "A simpler pipeline", find: /^Buying$/, body: "No pre-clearance here, so trades go Planned → Order entered → Executed." },
+  { path: "/holdings", title: "Bring in holdings from Kite", find: /Sync from Kite|Connected to Kite/, body: "Sync compares Kite with the desk. Holdings missing from the desk can be added in one tap, marked with an approximate buy date that he can fix later.", tip: "Try it: “Log in to Kite”, “Sync now”, then “Add 1 missing holding”." },
+  { path: "/profile", title: "Investor profile", find: /Investor profile/, body: "His profile steers the review: sectors he likes, what to avoid, risk and horizon, and notes like “prefer fewer, bigger positions”." },
+];
+
+const KEY = "td-tour";
+const find = (re?: RegExp) => {
+  if (!re) return null;
+  const el = [...document.querySelectorAll<HTMLElement>("h1,h2,h3,.eyebrow,header span")].find((e) => re.test((e.textContent || "").trim()));
+  return el?.closest<HTMLElement>("header, section, .panel") || el || null;
+};
+
+export function DemoBar() {
+  const { demo, signOut } = useDesk();
+  if (!demo) return null;
+  return (
+    <div className="relative z-30 flex items-center justify-center gap-3 bg-accent px-3 py-1.5 text-center text-[13px] font-semibold text-[#15172b]">
+      <span>Demo · {demoName(demo)}&apos;s sample desk · nothing is saved</span>
+      <button className="underline" onClick={() => void signOut()}>Exit demo</button>
+    </div>
+  );
+}
+
+export function Tour() {
+  const { demo } = useDesk();
+  const router = useRouter();
+  const path = usePathname();
+  const [st, setSt] = useState({ i: 0, open: true });
+  const steps = demo === "pro" ? PRO : NEW;
+  const s = steps[Math.min(st.i, steps.length - 1)];
+  const last = st.i >= steps.length - 1;
+
+  useEffect(() => { try { const v = sessionStorage.getItem(KEY); if (v) setSt(JSON.parse(v)); } catch {} }, []);
+  const save = (v: typeof st) => { setSt(v); try { sessionStorage.setItem(KEY, JSON.stringify(v)); } catch {} };
+
+  const show = useCallback((step: Step) => {
+    const go = () => {
+      const el = find(step.find);
+      if (!el) return false;
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      el.classList.remove("tour-glow"); void el.offsetWidth; el.classList.add("tour-glow");
+      setTimeout(() => el.classList.remove("tour-glow"), 2600);
+      return true;
+    };
+    if (path !== step.path) router.push(step.path);
+    let n = 0; const tick = () => { if (!go() && n++ < 20) setTimeout(tick, 150); };
+    setTimeout(tick, path !== step.path ? 350 : 0);
+  }, [path, router]);
+
+  if (!demo) return null;
+  const goTo = (i: number) => { save({ i, open: true }); show(steps[i]); };
+  const other: Persona = demo === "new" ? "pro" : "new";
+
+  if (!st.open) return (
+    <button onClick={() => save({ ...st, open: true })}
+      className="fixed right-4 bottom-[calc(104px+env(safe-area-inset-bottom))] z-40 flex items-center gap-2 rounded-full bg-[#15172b] px-4 py-2.5 text-sm font-semibold text-white shadow-2xl md:bottom-6">
+      <span className="grid size-5 place-items-center rounded-full bg-accent text-[11px] text-[#15172b]">?</span>Tour · {st.i + 1}/{steps.length}
+    </button>
+  );
+  return (
+    <aside aria-label="Demo tour" className="fixed inset-x-3 bottom-[calc(100px+env(safe-area-inset-bottom))] z-40 animate-pop rounded-3xl border border-line bg-panel p-4 shadow-2xl md:inset-x-auto md:right-6 md:bottom-6 md:w-[400px]">
+      <div className="mb-1.5 flex items-center gap-2">
+        <span className="eyebrow flex-1">Tour · {st.i + 1} of {steps.length}</span>
+        <button className="btn btn-ghost btn-sm" onClick={() => save({ ...st, open: false })} aria-label="Minimise tour">Hide</button>
+      </div>
+      <div className="mb-2 flex gap-1" aria-hidden>{steps.map((_, i) => <i key={i} className={cx("h-1 flex-1 rounded-full", i <= st.i ? "bg-brand" : "bg-panel2")} />)}</div>
+      <h3 className="font-display text-xl">{s.title}</h3>
+      <p className="mt-1 text-sm leading-relaxed">{s.body}</p>
+      {s.tip && <p className="mt-2 rounded-xl bg-accentsoft px-3 py-2 text-[13px] font-semibold">{s.tip}</p>}
+      <div className="mt-3 flex flex-wrap items-center gap-2">
+        <button className="btn btn-sm" disabled={st.i === 0} onClick={() => goTo(st.i - 1)}>← Back</button>
+        {(s.find || path !== s.path) && <button className="btn btn-sm" onClick={() => show(s)}>Show me</button>}
+        <span className="flex-1" />
+        {last
+          ? <button className="btn btn-sm btn-pri" onClick={() => { endDemo(); startDemo(other); location.replace("/"); }}>Try {demoName(other)}&apos;s desk →</button>
+          : <button className="btn btn-sm btn-pri" onClick={() => goTo(st.i + 1)}>Next →</button>}
+      </div>
+      {last && <p className="mt-2 text-xs text-mute">{demo === "new" ? "Ravi is a seasoned investor with no firm rules: see how the same app gives him a portfolio review instead." : "Asha is a new investor with employer rules: see the plan, pre-clearance and 60-day locks."}</p>}
+    </aside>
+  );
+}

@@ -1,0 +1,42 @@
+export type Kind = "Stock" | "Bond" | "IPO";
+export type Stage = "Planned" | "Pre-cleared" | "Order entered" | "Executed" | "Cancelled";
+export type Side = "Buy" | "Sell" | "Apply IPO";
+
+export interface Base { id: string; type: string; upd?: number }
+export interface Settings extends Base { type: "settings"; holdDays: number; validDays: number; capital: number; maxPct: number; preclear?: boolean; experience?: string; onboarded?: boolean }
+export interface Lot extends Base { type: "lot"; sym: string; kind?: Kind; qty: number; orig?: number; price: number; date: string; dateApprox?: boolean; nifty?: number | null; tids?: string[]; ref?: string }
+export interface Sell extends Base { type: "sell"; sym: string; qty: number; price: number; date: string; buyPrice: number; buyDate: string; niftyBuy?: number | null; niftySell?: number | null; ref?: string; tids?: string[] }
+export interface Trade extends Base {
+  type: "clr"; sym: string; side: Side; kind?: Kind; status: Stage | string; qty?: number | null; price?: number | null;
+  preDate?: string; apprDate?: string; reqDate?: string; orderDate?: string; execDate?: string; note?: string;
+}
+export interface Idea extends Base {
+  type: "idea"; sym: string; theme?: string; thesis?: string; entry?: number | null; target?: number | null; stop?: number | null;
+  status: "Watching" | "Ready" | "Bought" | "Dropped"; trigger?: string; c1?: boolean; c2?: boolean; c3?: boolean; created?: string;
+}
+export interface DeskEvent extends Base { type: "event"; date: string; sym?: string; kind: string; note?: string; auto?: boolean }
+export interface Note extends Base { type: "note"; date: string; text: string }
+export interface Price extends Base { type: "px"; sym: string; ltp: number; at: string }
+export interface PlanItem {
+  sym: string; kind?: Kind; qty: number; unit?: string; entryLow?: number; entryHigh?: number; target?: number | null;
+  review?: number | null; hold?: string; thesis?: string; status?: string;
+}
+export interface PlanChange { date: string; text: string; added?: number }
+export interface Plan extends Base { type: "plan"; vision?: string; horizon?: string; budget?: number; items?: PlanItem[]; created?: string; changes?: PlanChange[]; prefsSeen?: string }
+/** Money in (kind "add", the default) or a planned withdrawal (kind "withdraw", needed by `by`). */
+export interface Capital extends Base { type: "capital"; date: string; amount: number; note?: string; kind?: "add" | "withdraw"; by?: string; done?: boolean; doneDate?: string }
+export interface Prefs extends Base {
+  type: "prefs"; risk?: string; horizon?: string; goal?: string; instruments?: string[]; sectors?: string[]; avoid?: string[];
+  monthly?: number | null; emergency?: string; notes?: string; updated?: string;
+}
+export interface Call { sym: string; call: string; reason: string; locked?: boolean }
+export interface Source { title?: string; url?: string }
+export interface NewIdea { sym: string; why: string; entryLow?: number; entryHigh?: number; target?: number; horizon?: string; size?: string }
+export interface Advice extends Base {
+  type: "advice"; date: string; ideas?: NewIdea[]; summary?: { value?: number; invested?: number; pnlPct?: number; topRisk?: string }; onTrack?: boolean | null; stance?: string; outlook?: string; actions?: Call[];
+  reminders?: string[]; themes?: { name: string; why: string }[]; sources?: Source[];
+}
+export interface Brief extends Base {
+  type: "brief"; date: string; headline?: string; points?: string[]; watch?: { sym?: string; note?: string }[]; sources?: Source[];
+}
+export type Item = Prefs | Capital | Settings | Lot | Sell | Trade | Idea | DeskEvent | Note | Price | Plan | Advice | Brief;

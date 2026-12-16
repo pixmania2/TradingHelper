@@ -1,0 +1,158 @@
+// Demo mode: a sample desk that lives only in this browser tab. Nothing here
+// touches the database, so the real sign-in and data rules stay untouched.
+import { addD, today } from "./format";
+import type { KiteSync } from "./kite/types";
+import type { Item } from "./types";
+
+export type Persona = "new" | "pro";
+export const DEMO_COOKIE = "td-demo";
+export const DEMO_CODE = "123456";
+const STORE = "td-demo-items";
+
+export function demoPersona(): Persona | null {
+  if (typeof document === "undefined") return null;
+  const m = document.cookie.match(/(?:^|;\s*)td-demo=(new|pro)/);
+  return (m?.[1] as Persona) || null;
+}
+export function startDemo(p: Persona) {
+  document.cookie = `${DEMO_COOKIE}=${p}; path=/; max-age=${60 * 60 * 6}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
+  sessionStorage.removeItem(STORE + "-" + p);
+  sessionStorage.removeItem("td-tour");
+  try { localStorage.setItem("td-last-active", String(Date.now())); } catch {}
+}
+export function endDemo() {
+  document.cookie = `${DEMO_COOKIE}=; path=/; max-age=0`;
+  Object.keys(sessionStorage).filter((k) => k.startsWith("td-")).forEach((k) => sessionStorage.removeItem(k));
+}
+export const demoName = (p: Persona) => (p === "new" ? "Asha" : "Ravi");
+
+export function loadDemo(p: Persona): Item[] {
+  try { const s = sessionStorage.getItem(STORE + "-" + p); if (s) return JSON.parse(s); } catch {}
+  return p === "new" ? seedNew() : seedPro();
+}
+export function saveDemo(p: Persona, items: Item[]) {
+  try { sessionStorage.setItem(STORE + "-" + p, JSON.stringify(items)); } catch {}
+}
+
+const t = () => today();
+const d = (n: number) => addD(t(), n);
+const px = (list: [string, number][]): Item[] => list.map(([sym, ltp]) => ({ id: "px_" + sym, type: "px", sym, ltp, at: t() }) as Item);
+const src = [{ title: "Sample source (demo)", url: "https://www.nseindia.com" }];
+
+/** Asha: new investor whose employer needs pre-clearance and a 60-day hold. */
+function seedNew(): Item[] {
+  return [
+    { id: "settings", type: "settings", holdDays: 60, validDays: 1, capital: 60000, maxPct: 25, preclear: true, experience: "New", onboarded: true },
+    { id: "prefs", type: "prefs", risk: "Balanced", horizon: "1 to 3 years", goal: "Grow wealth", instruments: ["Index ETFs", "Large-cap stocks", "Gold ETFs"], sectors: ["Banks and finance", "Telecom", "Defence", "Power and renewables"], avoid: ["Tobacco"], monthly: 5000, emergency: "Yes, fully", notes: "Saving for a car in about two years.", updated: d(-20) },
+    { id: "plan", type: "plan", budget: 50000, created: d(-80), horizon: "12 to 24 months", prefsSeen: d(-20),
+      vision: "A ₹50,000 starter portfolio held for 12 to 24 months: about 40% in a Nifty 50 ETF as the core and the rest in quality large caps from sectors you like. Every buy is held at least 60 days, and holding past 12 months means gains are taxed as long-term.",
+      items: [
+        { sym: "NIFTYBEES", kind: "Stock", unit: "units", qty: 68, entryLow: 285, entryHigh: 298, target: 330, review: 265, hold: "3+ years (core)", status: "Bought", thesis: "Core: the 50 largest companies for 0.04% a year." },
+        { sym: "HDFCBANK", kind: "Stock", qty: 10, entryLow: 850, entryHigh: 890, target: 1000, review: 780, hold: "12 to 18 months", status: "Bought", thesis: "Largest private bank at a fair price; banks are a sector you like." },
+        { sym: "BHARTIARTL", kind: "Stock", qty: 3, entryLow: 1950, entryHigh: 2020, target: 2300, review: 1800, hold: "12 to 18 months", status: "Bought", thesis: "Telecom leader; profits rising with tariffs and data use." },
+        { sym: "BEL", kind: "Stock", qty: 12, entryLow: 410, entryHigh: 435, target: 500, review: 380, hold: "12 to 18 months", status: "Buy now", thesis: "Defence electronics leader with a large order book." },
+        { sym: "NTPC", kind: "Stock", qty: 12, entryLow: 305, entryHigh: 322, target: 370, review: 290, hold: "12 to 18 months", status: "Buy now", thesis: "India's largest power producer, adding renewables." },
+      ],
+      changes: [
+        { date: d(-80), added: 50000, text: "Plan created with ₹50,000: Nifty ETF core plus three large caps." },
+        { date: d(-20), added: 0, text: "Re-tuned to your profile: swapped a pharma pick for BEL (defence) and NTPC (power), sectors you chose." },
+      ] },
+    { id: "cap_base", type: "capital", date: d(-80), amount: 50000, note: "Starting capital" },
+    { id: "cap_add1", type: "capital", date: d(-1), amount: 10000, note: "Bonus" },
+    { id: "cap_out1", type: "capital", kind: "withdraw", date: d(-3), amount: 8000, by: d(75), note: "Car down payment" },
+    { id: "l1", type: "lot", sym: "NIFTYBEES", kind: "Stock", qty: 68, orig: 68, price: 289.4, date: d(-78) },
+    { id: "l2", type: "lot", sym: "HDFCBANK", kind: "Stock", qty: 10, orig: 10, price: 861, date: d(-41) },
+    { id: "l3", type: "lot", sym: "BHARTIARTL", kind: "Stock", qty: 3, orig: 3, price: 1968, date: d(-12) },
+    { id: "l4", type: "lot", sym: "ITBEES", kind: "Stock", qty: 0, orig: 20, price: 38.2, date: d(-140) },
+    { id: "s1", type: "sell", sym: "ITBEES", qty: 20, price: 42.6, date: d(-62), buyPrice: 38.2, buyDate: d(-140) },
+    { id: "c1", type: "clr", sym: "BEL", side: "Buy", kind: "Stock", status: "Planned", qty: 12, price: 430, reqDate: t(), note: "From plan: entry ₹410–435" },
+    { id: "c2", type: "clr", sym: "NTPC", side: "Buy", kind: "Stock", status: "Pre-cleared", qty: 12, price: 320, reqDate: t(), apprDate: t(), note: "Approved on the office laptop this morning" },
+    { id: "c3", type: "clr", sym: "NIFTYBEES", side: "Buy", kind: "Stock", status: "Executed", qty: 68, price: 289.4, reqDate: d(-78), apprDate: d(-78), orderDate: d(-78), execDate: d(-78) },
+    { id: "i1", type: "idea", sym: "HAL", theme: "Defence", status: "Watching", thesis: "Aircraft and helicopters; complements BEL.", entry: 5200, target: 6300, stop: 4800, created: d(-9), trigger: "Buy if it dips near ₹5,200", c1: true },
+    { id: "i2", type: "idea", sym: "GOLDBEES", theme: "Hedge", status: "Ready", thesis: "Small gold ETF hedge, 5% of the portfolio.", entry: 103, target: 115, created: d(-5), c1: true, c2: true, c3: true },
+    { id: "i3", type: "idea", sym: "ZOMATO", theme: "Consumer tech", status: "Dropped", thesis: "Too expensive for a 60-day minimum hold plan.", created: d(-30) },
+    { id: "e1", type: "event", date: d(9), sym: "HDFCBANK", kind: "Results", note: "Quarterly results" },
+    { id: "e2", type: "event", date: d(22), sym: "BHARTIARTL", kind: "Ex-dividend" },
+    { id: "n1", type: "note", date: d(-2), text: "Bank stocks fell on inflation news. Plan says hold; nothing to do." },
+    ...px([["NIFTYBEES", 295.8], ["HDFCBANK", 874.2], ["BHARTIARTL", 2021.2], ["BEL", 426.9], ["NTPC", 319], ["HAL", 5509.5], ["GOLDBEES", 103.4], ["ITBEES", 41.9]]),
+    { id: "advice_latest", type: "advice", date: d(-2), onTrack: true, stance: "On track",
+      outlook: "Three of five positions are bought and the core is in place. BEL and NTPC are inside their entry ranges, so this week is a good time to finish the plan. A ₹10,000 bonus arrived yesterday. After setting aside ₹8,000 for the car, ₹2,000 is new money that the next morning run adds to the plan.",
+      actions: [
+        { sym: "BEL", call: "Buy", reason: "Buy 12 at ₹410–435. Pre-clear on the office laptop first." },
+        { sym: "NTPC", call: "Buy", reason: "Pre-cleared today: place the limit order (12 at up to ₹322) before the close." },
+        { sym: "NIFTYBEES", call: "Hold", reason: "Core holding, now past the 60-day lock." },
+        { sym: "HDFCBANK", call: "Hold", reason: "In the lock for 19 more days; thesis intact." },
+        { sym: "BHARTIARTL", call: "Hold", reason: "Bought 12 days ago; in the lock." },
+      ],
+      reminders: ["NTPC approval lapses tonight: place the order today.", "HDFC Bank results in 9 days."], sources: src } as Item,
+    { id: "brief_latest", type: "brief", date: t(), headline: "Sample brief: Nifty 25,901 (-0.1%), Sensex 84,460 (-0.2%) as early gains faded.",
+      points: ["Pharma led and banks lagged (sample text).", "Inflation above 6% keeps rate hikes in play, the plan's main risk.", "FIIs were small buyers; DIIs took profits.", "Support near 25,550; resistance near 26,300."],
+      watch: [{ sym: "BEL", note: "Inside your ₹410–435 entry range." }, { sym: "HDFCBANK", note: "Results in 9 days; no action needed." }], sources: src } as Item,
+  ] as Item[];
+}
+
+/** Ravi: seasoned investor with no firm rules; gets a portfolio review instead of a starter plan. */
+function seedPro(): Item[] {
+  const lots: [string, number, number][] = [["HDFCBANK", 400, 781], ["ICICIBANK", 60, 1210], ["POLYCAB", 20, 5100], ["TITAN", 25, 3130], ["BEL", 300, 324], ["DIVISLAB", 8, 4800], ["INFY", 40, 1450], ["NTPC", 150, 330], ["ASIANPAINT", 30, 3200], ["ZEEL", 300, 143], ["GOLDBEES", 300, 78], ["NIFTYBEES", 200, 245]];
+  return [
+    { id: "settings", type: "settings", holdDays: 0, validDays: 1, capital: 0, maxPct: 15, preclear: false, experience: "Experienced", onboarded: true },
+    { id: "prefs", type: "prefs", risk: "Growth", horizon: "3 to 5 years", goal: "Grow wealth", instruments: ["Large-cap stocks", "Mid and small caps", "Gold ETFs", "IPOs"], sectors: ["Banks and finance", "IT", "Defence", "Chemicals"], avoid: ["Real estate"], monthly: 20000, emergency: "Yes, fully", notes: "Prefer fewer, bigger positions.", updated: d(-6) },
+    { id: "cap_base", type: "capital", date: d(-400), amount: 1500000, note: "Portfolio at start" },
+    ...lots.map(([sym, qty, price], i) => ({ id: "pl" + i, type: "lot", sym, kind: "Stock", qty, orig: qty, price, date: d(-400), dateApprox: true, ref: "kite-holdings" })),
+    { id: "c1", type: "clr", sym: "SRF", side: "Buy", kind: "Stock", status: "Planned", qty: 20, price: 2650, reqDate: t(), note: "From review idea" },
+    ...px([["HDFCBANK", 871.8], ["ICICIBANK", 1644.7], ["POLYCAB", 7474], ["TITAN", 4778], ["BEL", 426.9], ["DIVISLAB", 12929], ["INFY", 1126.9], ["NTPC", 317.5], ["ASIANPAINT", 2618], ["ZEEL", 67.3], ["GOLDBEES", 103.4], ["NIFTYBEES", 293.9], ["SRF", 2647]]),
+    { id: "advice_latest", type: "advice", date: d(-2), onTrack: false, stance: "Needs attention",
+      summary: { topRisk: "HDFC Bank is about 28% of the portfolio; one weak bank quarter hits everything." },
+      outlook: "A strong portfolio, up about 20% on cost. HDFC Bank is above your 15% limit and two holdings (Zee, Asian Paints) are well below cost. Trimming the bank and booking those losses can be done at almost no tax, and the money fits the chemicals and IT ideas on the right.",
+      actions: [
+        { sym: "HDFCBANK", call: "Trim", reason: "About 28% of the portfolio. Sell about 180 shares to bring it near 15%." },
+        { sym: "ZEEL", call: "Exit", reason: "Down 53% with no clear recovery; books about ₹23,000 of loss to offset the bank gain." },
+        { sym: "ASIANPAINT", call: "Exit", reason: "Down 18%, new competitors; not one of your sectors." },
+        { sym: "INFY", call: "Add", reason: "IT is one of your sectors; add 30 near ₹1,100 to ₹1,140." },
+        { sym: "ICICIBANK", call: "Hold", reason: "Best-run private bank; up 36%." },
+        { sym: "POLYCAB", call: "Hold", reason: "Up 47%; let it run." },
+        { sym: "DIVISLAB", call: "Hold", reason: "Up 169%; quality pharma." },
+        { sym: "TITAN", call: "Hold", reason: "Quality compounder." },
+        { sym: "BEL", call: "Hold", reason: "Defence, one of your sectors." },
+        { sym: "NTPC", call: "Hold", reason: "Slightly below cost; steady dividend." },
+        { sym: "GOLDBEES", call: "Hold", reason: "Gold hedge, up 33%." },
+        { sym: "NIFTYBEES", call: "Hold", reason: "Index core." },
+      ],
+      ideas: [
+        { sym: "SRF", why: "Chemicals is one of your sectors and you own none.", entryLow: 2550, entryHigh: 2700, target: 3100, horizon: "2 to 3 years", size: "About 3% (₹60,000)" },
+        { sym: "HAL", why: "Adds aircraft to your BEL defence holding.", entryLow: 5300, entryHigh: 5600, target: 6500, horizon: "2 to 3 years", size: "About 2% (₹40,000)" },
+        { sym: "PERSISTENT", why: "Quality IT mid cap to build your IT weight.", entryLow: 6000, entryHigh: 6300, target: 7400, horizon: "2 to 3 years", size: "About 2% (₹40,000)" },
+      ],
+      themes: [{ name: "Tax-neutral rebalancing", why: "Losses on Zee and Asian Paints roughly cancel the gain from trimming HDFC Bank." }, { name: "Fewer, bigger positions", why: "Matches your note; fold small laggards into best ideas." }],
+      reminders: ["Check long-term vs short-term in Console before selling: buy dates from Kite are approximate."], sources: src } as Item,
+    { id: "brief_latest", type: "brief", date: t(), headline: "Sample brief: Nifty 25,901 (-0.1%), Sensex 84,460 (-0.2%).",
+      points: ["Banks lagged on inflation worries (sample text).", "IT steady ahead of US data.", "Gold near record highs."],
+      watch: [{ sym: "HDFCBANK", note: "Your largest holding; results in 9 days." }], sources: src } as Item,
+  ] as Item[];
+}
+
+/** What a Kite sync returns in the demo: holdings, today's fills and idle cash. */
+export function demoKite(p: Persona): KiteSync {
+  const at = new Date().toISOString();
+  if (p === "new") return {
+    at, user: "Asha (demo)", cash: 14650,
+    holdings: [
+      { sym: "NIFTYBEES", exchange: "NSE", qty: 68, avg: 289.4, ltp: 295.8, close: 296.6, dayPct: -0.3 },
+      { sym: "HDFCBANK", exchange: "NSE", qty: 10, avg: 861, ltp: 874.2, close: 875, dayPct: -0.1 },
+      { sym: "BHARTIARTL", exchange: "NSE", qty: 3, avg: 1968, ltp: 2021.2, close: 2003, dayPct: 0.9 },
+      { sym: "NTPC", exchange: "NSE", qty: 12, avg: 318.6, ltp: 319, close: 320.1, dayPct: -0.3 },
+    ],
+    trades: [{ id: "DEMO-T1", order: "DEMO-O1", sym: "NTPC", exchange: "NSE", side: "BUY", qty: 12, price: 318.6, at: `${t()} 10:02:11` }],
+  };
+  return {
+    at, user: "Ravi (demo)", cash: 182400,
+    holdings: [
+      ...(() => {
+        const seed = seedPro(), ltp = (s: string) => (seed.find((x) => x.id === "px_" + s) as unknown as { ltp?: number })?.ltp ?? 0;
+        return seed.filter((x) => x.type === "lot").map((x) => { const l = x as unknown as { sym: string; qty: number; price: number }; return { sym: l.sym, exchange: "NSE", qty: l.qty, avg: l.price, ltp: ltp(l.sym), close: null, dayPct: null }; });
+      })(),
+      { sym: "CDSL", exchange: "NSE", qty: 50, avg: 720, ltp: 1406.9, close: 1418, dayPct: -0.8 },
+    ],
+    trades: [],
+  };
+}
