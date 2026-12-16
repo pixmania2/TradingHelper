@@ -57,6 +57,7 @@ Each user picks their situation in a short first-login onboarding. The rules are
 | **Capital** | Add money or plan a withdrawal with a target date. The next morning's plan folds new money in, or shrinks to free cash by the date, picking sells that are past the lock with the least tax. With Kite linked, shows *actual* capital = invested + idle cash in the broker, and nudges you to fund the gap |
 | **Trades** | A board for buys and sells that moves each trade through its stages. Executed buys create lots; executed sells close lots FIFO and are blocked while locked. Trades left open past their same-day clearance are flagged |
 | **Holdings** | A dashboard: current value, invested, overall and today's P&L, booked P&L, what is free to sell, and an allocation bar. Each stock shows when it was bought, its P&L, weight and today's move. Every buy is its own lot with its unlock date and short-to-long-term tax date. Record buys by hand, import a broker tradebook CSV, or sync from Kite. Closed trades are compared with the Nifty over the same period |
+| **Ideas** | Your own ideas with thesis, entry, target and stop. Attach a PDF or notes as evidence (even private research): the text is read on the device and saved privately with the idea, and the next morning run checks it against public information and writes its verdict on the card |
 | **Returns** | Your portfolio against the *same money put in the Nifty 50 on the same days*, as a chart and as yearly XIRR for both, from daily closing prices |
 | **Tax** | For every lot: short or long term, the estimated tax if sold today, and what waiting until it turns long-term would save. Losses are set off the way the law allows, the ₹1.25 lakh long-term allowance is tracked, and each financial year exports to CSV for the ITR |
 | **Upcoming** | Automatic unlock and long-term-tax dates, plus results, dividends and splits |
@@ -165,6 +166,7 @@ One JSON document per item keeps the schema tiny and lets the app and the mornin
 | `prefs` | The investor profile |
 | `capital` | Money added, or a planned withdrawal with a target date |
 | `plan` | Vision, horizon, budget, plan items (qty, entry range, target, thesis) and a change log |
+| `idea` / `doc` | An idea with its thesis, levels and Claude's review, and the text of a document attached to it |
 | `clr` | A trade moving through the pipeline |
 | `lot` / `sell` | An executed buy (one lot each) and a realised sale matched to its lot |
 | `px` | Last known price for a symbol |
@@ -210,7 +212,7 @@ sequenceDiagram
 
 The theme is called **Night market**: a deep indigo brand colour with a warm marigold accent, a warm paper background in light mode and deep ink in dark mode.
 
-- **Phone first.** It is mostly used on a phone at the office, so there's a floating bottom tab bar (Home, Trades, Holdings, Returns, More), bottom-sheet forms, large tap targets, and numbers you can read at a glance. On a laptop it opens up into a wider layout with top tabs.
+- **Phone first.** It is mostly used on a phone at the office, so there's a floating bottom tab bar (Home, Holdings, Returns, Trades, More), bottom-sheet forms, large tap targets, and numbers you can read at a glance. On a laptop it opens up into a wider layout with top tabs.
 - **One question per screen.** Home answers "what do I need to do today?"; every other tab answers one thing.
 - **Plain language.** "Free to sell on 4 Jan" rather than "T+60 lock". Calls say what to do, how much, at what price, and why, in one line.
 - **Status by colour and shape.** Pills for pipeline stages, a glow on cards that need attention, green and red only for money.
@@ -240,8 +242,8 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 .
 ├── src/
 │   ├── app/
-│   │   ├── (desk)/            # signed-in screens: home, trades, holdings, returns,
-│   │   │                      # upcoming, market, profile and settings, more
+│   │   ├── (desk)/            # signed-in screens: home, holdings, returns, trades,
+│   │   │                      # ideas, market, upcoming, profile and settings, more
 │   │   ├── api/kite/          # read-only Kite Connect: login, callback, sync, logout
 │   │   ├── api/market/        # daily closing prices for the Returns page
 │   │   ├── demo/              # public demo entry with practice 2FA
@@ -252,6 +254,7 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 │   │   ├── domain.ts          # rules: locks, FIFO, capital, stages (pure functions)
 │   │   ├── returns.ts         # portfolio vs Nifty 50 and XIRR
 │   │   ├── tax.ts             # STCG / LTCG estimates and the ITR export
+│   │   ├── extract.ts         # reads text from attached PDFs in the browser
 │   │   ├── store.tsx          # data provider: Supabase + realtime, demo mode
 │   │   ├── demo.ts            # sample investors for the demo
 │   │   ├── csv.ts             # broker tradebook import

@@ -13,7 +13,11 @@ export interface Trade extends Base {
 export interface Idea extends Base {
   type: "idea"; sym: string; theme?: string; thesis?: string; entry?: number | null; target?: number | null; stop?: number | null;
   status: "Watching" | "Ready" | "Bought" | "Dropped"; trigger?: string; c1?: boolean; c2?: boolean; c3?: boolean; created?: string;
+  /** Ask the next morning run to check this idea (and its documents). */ ask?: boolean;
+  /** Written by the morning run: its view of the idea. */ review?: { date: string; verdict: string; notes: string; docs?: string[]; sources?: Source[] };
 }
+/** Text read from a document the user attached to an idea. The file itself is not stored. */
+export interface Doc extends Base { type: "doc"; ideaId: string; name: string; size: number; pages?: number; added: string; text: string; truncated?: boolean; note?: string }
 export interface DeskEvent extends Base { type: "event"; date: string; sym?: string; kind: string; note?: string; auto?: boolean }
 export interface Note extends Base { type: "note"; date: string; text: string }
 export interface Price extends Base { type: "px"; sym: string; ltp: number; at: string; /** Previous close, from the last Kite sync. */ prev?: number }
@@ -39,4 +43,4 @@ export interface Advice extends Base {
 export interface Brief extends Base {
   type: "brief"; date: string; headline?: string; points?: string[]; watch?: { sym?: string; note?: string }[]; sources?: Source[];
 }
-export type Item = Prefs | Capital | Settings | Lot | Sell | Trade | Idea | DeskEvent | Note | Price | Plan | Advice | Brief;
+export type Item = Prefs | Capital | Settings | Lot | Sell | Trade | Idea | Doc | DeskEvent | Note | Price | Plan | Advice | Brief;

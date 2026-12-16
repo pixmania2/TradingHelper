@@ -6,7 +6,7 @@ import { FormSheet, InfoActions, type Values } from "./form";
 import { all, capitalInfo, cfg, eligibleQty, fifoSell, IDEA_STATUS, KINDS, lotInfo, needsPreclear, nextStage, planBought, plan, px, tradeInfo, type Items } from "@/lib/domain";
 import { importCSV, type ImportResult } from "@/lib/csv";
 import { fd, SYM, today } from "@/lib/format";
-import type { Capital, DeskEvent, Idea, Item, Kind, Lot, Note, PlanItem, Side, Trade } from "@/lib/types";
+import type { Capital, DeskEvent, Doc, Idea, Item, Kind, Lot, Note, PlanItem, Side, Trade } from "@/lib/types";
 
 const s = (v: Values[string]) => (v == null ? "" : String(v));
 const n = (v: Values[string]) => (typeof v === "number" ? v : null);
@@ -28,6 +28,7 @@ export function useActions() {
       { k: "c1", label: `I can hold this for at least ${cfg(items).holdDays} days even if it falls`, type: "check", value: o.c1 },
       { k: "c2", label: "I know my exit plan (target and stop) before buying", type: "check", value: o.c2 },
       { k: "c3", label: "It is not on my firm's restricted list", type: "check", value: o.c3 },
+      { k: "ask", label: "Ask Claude to check this idea (and any documents) in the next morning run", type: "check", value: o.id ? o.ask : true },
     ]} onSave={(v) => {
       if (!v.sym) return "Add a symbol.";
       put({ ...o, ...v, id: o.id || "", type: "idea", sym: SYM(s(v.sym)), created: o.created || today() } as Idea);
@@ -113,8 +114,12 @@ export function useActions() {
   const remove = (o: Item) => {
     const what = o.type === "lot" ? "lot" : o.type === "clr" ? "trade" : o.type;
     open("Delete this?", <div>
-      <p className="mb-3">{("sym" in o && o.sym) || ""} {what} will be removed.</p>
-      <div className="flex gap-2"><button className="btn btn-pri" onClick={() => { del(o.id); close(); }}>Delete</button><button className="btn" onClick={close}>Keep</button></div>
+      <p className="mb-3">{("sym" in o && o.sym) || ("name" in o && o.name) || ""} {what === "doc" ? "document" : what} will be removed{o.type === "idea" ? ", with its documents" : ""}.</p>
+      <div className="flex gap-2"><button className="btn btn-pri" onClick={() => {
+        del(o.id);
+        if (o.type === "idea") for (const d of all<Doc>(items, "doc").filter((d) => d.ideaId === o.id)) del(d.id);
+        close();
+      }}>Delete</button><button className="btn" onClick={close}>Keep</button></div>
     </div>);
   };
 
