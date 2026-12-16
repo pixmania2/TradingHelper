@@ -18,7 +18,6 @@ export function startDemo(p: Persona) {
   document.cookie = `${DEMO_COOKIE}=${p}; path=/; max-age=${60 * 60 * 6}; samesite=lax${location.protocol === "https:" ? "; secure" : ""}`;
   sessionStorage.removeItem(STORE + "-" + p);
   sessionStorage.removeItem("td-tour");
-  try { localStorage.setItem("td-last-active", String(Date.now())); } catch {}
 }
 export function endDemo() {
   document.cookie = `${DEMO_COOKIE}=; path=/; max-age=0`;

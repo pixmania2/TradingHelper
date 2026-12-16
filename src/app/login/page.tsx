@@ -24,7 +24,6 @@ export default function Login() {
           setBusy(true); setErr("");
           const { error } = await supabase().auth.signInWithPassword({ email: toEmail(String(f.get("user") || "")), password: String(f.get("pass") || "") });
           if (error) { setErr(error.message === "Invalid login credentials" ? "Wrong username or password." : error.message); setBusy(false); return; }
-          try { localStorage.setItem("td-last-active", String(Date.now())); } catch {}
           location.replace("/mfa");
         }}>
           <h2 className="mb-4 text-2xl">Welcome back</h2>

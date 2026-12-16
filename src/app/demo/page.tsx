@@ -95,7 +95,7 @@ export default function Demo() {
             <label className="mb-3 block text-[13px] font-semibold text-mute">6-digit code<input className="num mt-1.5 text-center text-2xl tracking-[0.4em]" name="code" inputMode="numeric" autoComplete="one-time-code" maxLength={7} required autoFocus placeholder="······" /></label>
             {err && <p className="mb-3 animate-pop rounded-xl bg-hotsoft px-3 py-2 text-sm font-semibold text-hot" role="alert">{err}</p>}
             <button className="btn btn-pri w-full" type="submit">Verify and open {p.name.split(" ·")[0]}&apos;s desk →</button>
-            <p className="mt-3 text-xs text-mute">Real desks also sign out after 30 minutes without activity.</p>
+            <p className="mt-3 text-xs text-mute">On a real desk, a device stays signed in after its first two-step sign-in, until you sign out.</p>
           </form>}
         </div>
         <p className="mt-4 text-center text-sm text-white/80">Have an account? <Link className="font-semibold text-white underline" href="/login">Sign in</Link></p>

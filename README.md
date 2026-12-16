@@ -198,7 +198,7 @@ sequenceDiagram
 - **Enforced in the database, not just the UI.** A restrictive RLS policy rejects any request whose token is not `aal2`, so a stolen password alone can't read a single row. Each user only ever sees their own rows.
 - **No public sign-ups.** Accounts are created by the owner in Supabase.
 - **The proxy gates every page.** Signed-out visitors go to `/login`, half-signed-in ones to `/mfa`; API routes answer 401 until the second step is done.
-- **Idle sign-out** after 30 minutes without activity.
+- **Trusted devices.** After the two-step sign-in a device stays signed in until you sign out, so daily use is one tap. A new device always needs the password and a fresh code.
 - **Strict headers** on every response: Content-Security-Policy, HSTS, `X-Frame-Options: DENY`, `nosniff`, no referrer, a locked-down Permissions-Policy, COOP, `noindex`, and no caching of pages.
 - **Kite is read-only.** The app calls only read endpoints. The OAuth login carries a state cookie checked on return, the access token sits in an httpOnly cookie, and the API key and secret are server-only environment variables. Each user can have their own Kite app.
 - **No secrets in the repo.** The Supabase URL and publishable key in the code are public values by design; everything they can reach is guarded by RLS and the 2FA policy above.
@@ -246,7 +246,7 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 │   ├── components/            # shell, widgets, forms, sheets, Kite panel, tour, theme
 │   ├── lib/
 │   │   ├── domain.ts          # rules: locks, FIFO, capital, stages (pure functions)
-│   │   ├── store.tsx          # data provider: Supabase + realtime, demo mode, idle sign-out
+│   │   ├── store.tsx          # data provider: Supabase + realtime, demo mode
 │   │   ├── demo.ts            # sample investors for the demo
 │   │   ├── csv.ts             # broker tradebook import
 │   │   ├── kite/              # server helpers and types for Kite

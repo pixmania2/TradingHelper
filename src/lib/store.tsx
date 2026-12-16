@@ -104,25 +104,6 @@ export function DeskProvider({ children }: { children: ReactNode }) {
   // Demo changes last for this tab only.
   useEffect(() => { if (demo && mode === "ready") saveDemo(demo, [...items.values()]); }, [demo, mode, items]);
 
-  // Sign out after 30 minutes without a tap or key press, also if the phone slept with the app open.
-  useEffect(() => {
-    const IDLE = 30 * 60e3, KEY = "td-last-active";
-    const touch = () => { try { localStorage.setItem(KEY, String(Date.now())); } catch {} };
-    const check = () => {
-      const last = Number(localStorage.getItem(KEY) || Date.now());
-      if (Date.now() - last > IDLE) void signOut();
-    };
-    check(); touch();
-    let t = 0;
-    const onAct = () => { if (Date.now() - t > 15e3) { t = Date.now(); touch(); } };
-    const evs = ["pointerdown", "keydown", "scroll", "touchstart"] as const;
-    evs.forEach((e) => window.addEventListener(e, onAct, { passive: true }));
-    const onVis = () => { if (document.visibilityState === "visible") check(); };
-    document.addEventListener("visibilitychange", onVis);
-    const iv = window.setInterval(check, 60e3);
-    return () => { evs.forEach((e) => window.removeEventListener(e, onAct)); document.removeEventListener("visibilitychange", onVis); clearInterval(iv); };
-  }, [signOut]);
-
   const value = useMemo(() => ({ mode, err, items, userId, name, put, del, flash, message, signOut, demo }),
     [mode, err, items, userId, name, put, del, flash, message, signOut, demo]);
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

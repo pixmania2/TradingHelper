@@ -33,7 +33,6 @@ export default function Mfa() {
     setBusy(true); setErr("");
     const { error } = await supabase().auth.mfa.challengeAndVerify({ factorId: step.id, code: code.replace(/\s/g, "") });
     if (error) { setErr(error.message.includes("Invalid") ? "That code didn't match. Check the time on your phone and try the newest code." : error.message); setBusy(false); return; }
-    try { localStorage.setItem("td-last-active", String(Date.now())); } catch {}
     location.replace("/");
   };
 
