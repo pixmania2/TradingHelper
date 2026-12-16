@@ -26,9 +26,11 @@
   --shadow: 0 1px 2px rgb(21 23 43 / .05), 0 8px 24px -12px rgb(21 23 43 / .18);
   --hero: radial-gradient(120% 140% at 0% 0%, #6d5efc 0%, #4338ca 45%, #1e1b4b 100%);
   --dot: rgb(255 255 255 / .16);
+  --s1: #257de0; --s2: #f47230; --s3: #00b894; --s4: #f2a600; --s5: #ee7fac; --s6: #008a17; --s7: #6a4ce2;
 }
 [data-theme="dark"] {
   color-scheme: dark;
+  --s1: #338ced; --s2: #e76624; --s3: #00a888; --s4: #d28e05; --s5: #e24d8b; --s6: #0aac23; --s7: #9887ef;
   --bg: #0a0c18;
   --panel: #131629;
   --panel2: #1a1e37;

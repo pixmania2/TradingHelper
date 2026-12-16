@@ -50,7 +50,8 @@ export function KitePanel() {
       for (const t of d.trades) if (t.price) ltp.set(t.sym, t.price);
       for (const x of d.positions || []) ltp.set(x.sym, x.ltp);
       for (const h of d.holdings) if (h.ltp) ltp.set(h.sym, h.ltp);
-      const prices: Item[] = [...ltp].map(([sym, v]) => ({ id: "px_" + sym, type: "px", sym, ltp: v, at: today() }) as Item);
+      const prev = new Map(d.holdings.filter((h) => h.close).map((h) => [h.sym, h.close!]));
+      const prices: Item[] = [...ltp].map(([sym, v]) => ({ id: "px_" + sym, type: "px", sym, ltp: v, at: today(), ...(prev.has(sym) ? { prev: prev.get(sym) } : {}) }) as Item);
       const fixes = fillPrices(d.trades);
       await put(...prices, ...fixes.writes, { id: "kite_sync", type: "kite", at: d.at, user: d.user, ...(d.cash != null ? { cash: d.cash, cashAt: d.at } : {}) } as unknown as Item);
       flash(`Synced with Kite: ${prices.length} prices updated${d.cash != null ? `, ${inr(d.cash)} idle cash` : ""}${fixes.syms.length ? `. Buy/sell prices set to your actual fills for ${fixes.syms.join(", ")}` : ""}.`);

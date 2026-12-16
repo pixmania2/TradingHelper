@@ -35,7 +35,8 @@ export function saveDemo(p: Persona, items: Item[]) {
 
 const t = () => today();
 const d = (n: number) => addD(t(), n);
-const px = (list: [string, number][]): Item[] => list.map(([sym, ltp]) => ({ id: "px_" + sym, type: "px", sym, ltp, at: t() }) as Item);
+const wiggle = (sym: string) => (([...sym].reduce((a, c) => a + c.charCodeAt(0), 0) % 31) - 15) / 1000;
+const px = (list: [string, number][]): Item[] => list.map(([sym, ltp]) => ({ id: "px_" + sym, type: "px", sym, ltp, at: t(), prev: +(ltp / (1 + wiggle(sym))).toFixed(2) }) as Item);
 const src = [{ title: "Sample source (demo)", url: "https://www.nseindia.com" }];
 
 /** Asha: new investor whose employer needs pre-clearance and a 60-day hold. */

@@ -16,7 +16,7 @@ export interface Idea extends Base {
 }
 export interface DeskEvent extends Base { type: "event"; date: string; sym?: string; kind: string; note?: string; auto?: boolean }
 export interface Note extends Base { type: "note"; date: string; text: string }
-export interface Price extends Base { type: "px"; sym: string; ltp: number; at: string }
+export interface Price extends Base { type: "px"; sym: string; ltp: number; at: string; /** Previous close, from the last Kite sync. */ prev?: number }
 export interface PlanItem {
   sym: string; kind?: Kind; qty: number; unit?: string; entryLow?: number; entryHigh?: number; target?: number | null;
   review?: number | null; hold?: string; thesis?: string; status?: string;
