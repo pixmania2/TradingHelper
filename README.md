@@ -6,11 +6,7 @@
 
 No account needed. The demo walks you through the two-step sign-in (use code **`123456`**), then a guided tour of two sample investors. Everything runs on made-up data in your browser and nothing is saved.
 
-<p align="center">
-  <img src="docs/screenshots/home-tour.png" width="250" alt="Home screen with the guided tour" />
-  <img src="docs/screenshots/plan.png" width="250" alt="The long-term plan" />
-  <img src="docs/screenshots/review-dark.png" width="250" alt="Portfolio review in dark mode" />
-</p>
+![Home with the guided tour, the long-term plan, and a portfolio review in dark mode](docs/screenshots/hero.png)
 
 ---
 
@@ -24,6 +20,7 @@ No account needed. The demo walks you through the two-step sign-in (use code **`
 - [Thinking and trade-offs](#thinking-and-trade-offs)
 - [Project structure](#project-structure)
 - [Run it yourself](#run-it-yourself)
+- [License](#license)
 - [Disclaimer](#disclaimer)
 
 ---
@@ -67,11 +64,7 @@ Each user picks their situation in a short first-login onboarding. The rules are
 | **Kite sync** | Read-only. Pulls holdings, today's fills (at the real average price), positions, last prices and idle cash. It can never place an order |
 | **Look and feel** | Light and dark themes, a bottom tab bar and bottom-sheet forms on phones, a wider layout on desktop |
 
-<p align="center">
-  <img src="docs/screenshots/capital.png" width="250" alt="Capital card with add money and withdrawals" />
-  <img src="docs/screenshots/trades.png" width="250" alt="Trade pipeline" />
-  <img src="docs/screenshots/kite.png" width="250" alt="Read-only Kite sync" />
-</p>
+![Capital with a planned withdrawal, the trade pipeline, and the read-only Kite sync](docs/screenshots/features.png)
 
 ### The trade pipeline
 
@@ -265,7 +258,8 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 ├── public/robots.txt
 ├── docs/screenshots/          # images in this README (demo data)
 ├── next.config.ts             # security headers and CSP
-└── .env.example
+├── .env.example
+└── LICENSE
 ```
 
 ## Run it yourself
@@ -306,6 +300,10 @@ Never commit a database password, service-role key or Kite secret.
 npm run typecheck
 npm run build
 ```
+
+## License
+
+[MIT](LICENSE) © 2026 Hardik Agrawal
 
 ## Disclaimer
 
