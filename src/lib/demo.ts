@@ -67,9 +67,6 @@ function seedNew(): Item[] {
     { id: "c1", type: "clr", sym: "BEL", side: "Buy", kind: "Stock", status: "Planned", qty: 12, price: 430, reqDate: t(), note: "From plan: entry ₹410–435" },
     { id: "c2", type: "clr", sym: "NTPC", side: "Buy", kind: "Stock", status: "Pre-cleared", qty: 12, price: 320, reqDate: t(), apprDate: t(), note: "Approved on the office laptop this morning" },
     { id: "c3", type: "clr", sym: "NIFTYBEES", side: "Buy", kind: "Stock", status: "Executed", qty: 68, price: 289.4, reqDate: d(-78), apprDate: d(-78), orderDate: d(-78), execDate: d(-78) },
-    { id: "i1", type: "idea", sym: "HAL", theme: "Defence", status: "Watching", thesis: "Aircraft and helicopters; complements BEL.", entry: 5200, target: 6300, stop: 4800, created: d(-9), trigger: "Buy if it dips near ₹5,200", c1: true },
-    { id: "i2", type: "idea", sym: "GOLDBEES", theme: "Hedge", status: "Ready", thesis: "Small gold ETF hedge, 5% of the portfolio.", entry: 103, target: 115, created: d(-5), c1: true, c2: true, c3: true },
-    { id: "i3", type: "idea", sym: "ZOMATO", theme: "Consumer tech", status: "Dropped", thesis: "Too expensive for a 60-day minimum hold plan.", created: d(-30) },
     { id: "e1", type: "event", date: d(9), sym: "HDFCBANK", kind: "Results", note: "Quarterly results" },
     { id: "e2", type: "event", date: d(22), sym: "BHARTIARTL", kind: "Ex-dividend" },
     { id: "n1", type: "note", date: d(-2), text: "Bank stocks fell on inflation news. Plan says hold; nothing to do." },
@@ -154,4 +151,22 @@ export function demoKite(p: Persona): KiteSync {
     ],
     trades: [],
   };
+}
+
+/** Made-up daily closes for the demo's Returns page: a seeded random walk that ends at each sample price. */
+export function demoHistory(items: Item[], from: string): Record<string, [string, number][]> {
+  const days: string[] = [];
+  for (let s = from; s <= today(); s = addD(s, 1)) { const w = new Date(s + "T12:00:00").getDay(); if (w !== 0 && w !== 6) days.push(s); }
+  const last = new Map<string, number>([["NIFTY", 25901]]);
+  for (const i of items) if (i.type === "px") last.set(i.sym, i.ltp);
+  const out: Record<string, [string, number][]> = {};
+  for (const [sym, end] of last) {
+    let seed = [...sym].reduce((a, c) => a * 31 + c.charCodeAt(0), 7) >>> 0;
+    const rnd = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2 ** 32 - 0.5; };
+    const vol = sym === "NIFTY" ? 0.008 : 0.014, drift = sym === "NIFTY" ? 0.0003 : 0.0006;
+    const vals: number[] = []; let v = end;
+    for (let k = days.length - 1; k >= 0; k--) { vals[k] = +v.toFixed(2); v = v / (1 + drift + rnd() * vol * 2); }
+    out[sym] = days.map((d, k) => [d, vals[k]]);
+  }
+  return out;
 }

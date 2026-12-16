@@ -38,7 +38,7 @@ const nextConfig: NextConfig = {
   },
   async redirects() {
     // Old single-page app lived at /app/index.html with #hash tabs.
-    return [{ source: "/app/index.html", destination: "/", permanent: false }];
+    return [{ source: "/app/index.html", destination: "/", permanent: false }, { source: "/setup", destination: "/profile", permanent: false }, { source: "/ideas", destination: "/", permanent: false }];
   },
 };
 

@@ -4,6 +4,7 @@ import { useDesk } from "@/lib/store";
 import { fd, num, today } from "@/lib/format";
 import type { Plan, Prefs } from "@/lib/types";
 import { Section, cx } from "@/components/ui";
+import { Settings, YourData } from "@/components/settings";
 
 const RISK = [["Conservative", "Protect what I have. Small, steady gains.", "🛡"], ["Balanced", "Some ups and downs for better returns.", "⚖"],
   ["Growth", "Happy to ride dips for higher long-term growth.", "📈"], ["Aggressive", "Big swings are fine if the upside is big.", "🚀"]];
@@ -85,6 +86,8 @@ export default function Profile() {
           </div>
         </form>
       </Section>
+      <Settings />
+      <YourData />
     </>
   );
 }

@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-const LINKS = [["/profile", "Investor profile", "Risk, horizon, goals, sectors you like", "🧭", "#8b5cf6"], ["/upcoming", "Upcoming", "Unlock dates, results, dividends", "📅", "#6366f1"], ["/market", "Market", "Brief, notes and news sources", "🌐", "#f59e0b"],
-  ["/setup", "Setup", "Theme, holding period, capital, backup", "⚙", "#10b981"]];
+const LINKS = [["/upcoming", "Upcoming", "Unlock dates, results, dividends", "📅", "#6366f1"], ["/market", "Market", "Brief, notes and news sources", "🌐", "#f59e0b"],
+  ["/profile", "Profile and settings", "Risk, goals, sectors, your rules, theme, backup", "🧭", "#8b5cf6"]];
 export default function More() {
   return <section>
     <p className="eyebrow mb-1">Everything else</p>

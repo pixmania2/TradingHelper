@@ -20,10 +20,11 @@ const NEW: Step[] = [
   { path: "/trades", title: "Trade pipeline", find: /^Buying$/, body: "Every trade moves through Planned → Pre-cleared → Order entered → Executed. Pre-clearance is valid for the same day only, so anything stuck from an earlier day is flagged. Executed buys become lots and start the 60-day clock.", tip: "Try moving BEL along, or tap “New trade”." },
   { path: "/holdings", title: "Holdings and the 60-day lock", find: /Lots and lock dates/, body: "Each buy is its own lot with its own unlock date. Sales only use lots past the lock, oldest first, so you never break the rule by accident. Closed trades show the return against the Nifty." },
   { path: "/holdings", title: "Connect Zerodha Kite", find: /Sync from Kite|Connected to Kite/, body: "A read-only link to Zerodha: it brings in live prices, today's fills and your idle cash. It can never place, change or cancel orders.", tip: "Try it: “Log in to Kite”, then “Sync now”, then “Add to desk” to record today's NTPC fill." },
-  { path: "/ideas", title: "Ideas and watchlist", find: /Ideas and watchlist/, body: "Park ideas with a thesis, entry, target and stop. Mark one Ready and it appears on Home with a button to start the trade." },
+  { path: "/returns", title: "Returns vs Nifty 50", find: /Returns vs Nifty 50/, body: "How the portfolio is really doing: each buy's money is also put in the Nifty 50 on the same day, so you can see if picking stocks beats just buying the index. Drag across the chart for any day." },
+  { path: "/returns", title: "Tax before you sell", find: /Tax if you sell/, body: "For every lot: short or long term, the tax if you sold today, and how much waiting until it turns long-term would save. A year summary exports to CSV for your ITR." },
   { path: "/upcoming", title: "Upcoming dates", find: /^Upcoming$/, body: "Unlock dates, the day each lot turns long-term for tax, results and dividends. The same alerts go to a Google Calendar so your phone reminds you." },
   { path: "/profile", title: "Investor profile", find: /Investor profile/, body: "Risk appetite, horizon, goal, sectors you like or avoid, emergency fund, and notes. When it changes, the next morning run re-tunes the plan to match." },
-  { path: "/setup", title: "Your rules", find: /^Setup$/, body: "Pre-clearance on or off, minimum holding days, max per stock. Family members can use the same app with their own login and their own rules." },
+  { path: "/profile", title: "Your rules", find: /^Your rules$/, body: "Pre-clearance on or off, minimum holding days, max per stock and your tax slab, on the same page as the profile. Family members can use the same app with their own login and their own rules." },
 ];
 const PRO: Step[] = [
   { path: "/", title: "Welcome to Ravi's desk", body: "Ravi has traded for years, with no employer rules. He doesn't need a starter plan; he wants to manage what he owns and find better places for new money. Same app, different settings." },
@@ -34,6 +35,7 @@ const PRO: Step[] = [
   { path: "/", title: "Claude's morning runs", find: /^Portfolio review$/, body: RUNS },
   { path: "/trades", title: "A simpler pipeline", find: /^Buying$/, body: "No pre-clearance here, so trades go Planned → Order entered → Executed." },
   { path: "/holdings", title: "Bring in holdings from Kite", find: /Sync from Kite|Connected to Kite/, body: "Sync compares Kite with the desk. Holdings missing from the desk can be added in one tap, marked with an approximate buy date that he can fix later.", tip: "Try it: “Log in to Kite”, “Sync now”, then “Add 1 missing holding”." },
+  { path: "/returns", title: "Beating the index?", find: /Returns vs Nifty 50/, body: "Ravi's portfolio against the same money in the Nifty 50, with yearly XIRR for both. Below it, the tax on each holding if sold today, and the gains booked this financial year." },
   { path: "/profile", title: "Investor profile", find: /Investor profile/, body: "His profile steers the review: sectors he likes, what to avoid, risk and horizon, and notes like “prefer fewer, bigger positions”." },
 ];
 

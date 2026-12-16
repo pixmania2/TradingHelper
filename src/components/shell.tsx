@@ -11,11 +11,11 @@ import { CountUp } from "./countup";
 import { ThemeToggle } from "./theme";
 import { cx } from "./ui";
 
-const DESK = [["/", "Overview"], ["/ideas", "Ideas"], ["/trades", "Trades"], ["/holdings", "Holdings"], ["/upcoming", "Upcoming"], ["/market", "Market"], ["/profile", "Profile"], ["/setup", "Setup"]] as const;
+const DESK = [["/", "Overview"], ["/trades", "Trades"], ["/holdings", "Holdings"], ["/returns", "Returns"], ["/upcoming", "Upcoming"], ["/market", "Market"], ["/profile", "Profile and settings"]] as const;
 const MOBILE = [["/", "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"], ["/trades", "Trades", "M4 7h13l-3-3M20 17H7l3 3"],
-  ["/holdings", "Holdings", "M4 20V10M10 20V4M16 20v-7M22 20H2"], ["/ideas", "Ideas", "M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"],
+  ["/holdings", "Holdings", "M4 20V10M10 20V4M16 20v-7M22 20H2"], ["/returns", "Returns", "M3 17l6-6 4 4 8-8M15 7h6v6"],
   ["/more", "More", "M5 12h.01M12 12h.01M19 12h.01"]] as const;
-const MORE = ["/more", "/upcoming", "/market", "/setup", "/profile"];
+const MORE = ["/more", "/upcoming", "/market", "/profile"];
 
 export function Logo({ className = "size-9" }: { className?: string }) {
   return (
@@ -62,7 +62,6 @@ export function Shell({ children }: { children: ReactNode }) {
           <div className="flex items-center justify-between gap-3">
             <Link href="/" className="flex items-center gap-2.5"><Logo /><span className="font-display text-xl font-bold tracking-tight">Trade desk</span></Link>
             <div className="flex items-center gap-2">
-              <button className="btn btn-ghost hidden md:inline-flex" onClick={() => act.idea()}>New idea</button>
               <ThemeToggle />
               <button className="btn border-transparent bg-accent text-[#15172b] shadow-[0_6px_20px_-6px_#fbbf24] hover:brightness-105" onClick={() => act.trade()}>
                 <svg viewBox="0 0 24 24" className="size-4" fill="none" stroke="currentColor" strokeWidth={3} strokeLinecap="round" aria-hidden><path d="M12 5v14M5 12h14" /></svg>Trade

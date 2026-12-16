@@ -57,10 +57,11 @@ Each user picks their situation in a short first-login onboarding. The rules are
 | **Capital** | Add money or plan a withdrawal with a target date. The next morning's plan folds new money in, or shrinks to free cash by the date, picking sells that are past the lock with the least tax. With Kite linked, shows *actual* capital = invested + idle cash in the broker, and nudges you to fund the gap |
 | **Trades** | A board for buys and sells that moves each trade through its stages. Executed buys create lots; executed sells close lots FIFO and are blocked while locked. Trades left open past their same-day clearance are flagged |
 | **Holdings** | Every buy is its own lot with its unlock date and short-to-long-term tax date. Record buys by hand, import a broker tradebook CSV, or sync from Kite. Closed trades are compared with the Nifty over the same period |
-| **Ideas** | A watchlist with thesis, entry, target, stop, and a short checklist before an idea becomes "Ready" and turns into a trade |
+| **Returns** | Your portfolio against the *same money put in the Nifty 50 on the same days*, as a chart and as yearly XIRR for both, from daily closing prices |
+| **Tax** | For every lot: short or long term, the estimated tax if sold today, and what waiting until it turns long-term would save. Losses are set off the way the law allows, the ₹1.25 lakh long-term allowance is tracked, and each financial year exports to CSV for the ITR |
 | **Upcoming** | Automatic unlock and long-term-tax dates, plus results, dividends and splits |
 | **Market** | The morning market brief, your own journal notes, and links to the usual research sites |
-| **Profile** | Risk appetite, horizon, goal, sectors to favour or avoid, emergency fund, monthly top-up. When it changes, the next morning run re-tunes the plan |
+| **Profile and settings** | Risk appetite, horizon, goal, sectors to favour or avoid, emergency fund, monthly top-up, plus your rules (pre-clearance, hold days, tax slab), theme and backup. When the profile changes, the next morning run re-tunes the plan |
 | **Kite sync** | Read-only. Pulls holdings, today's fills (at the real average price), positions, last prices and idle cash. It can never place an order |
 | **Look and feel** | Light and dark themes, a bottom tab bar and bottom-sheet forms on phones, a wider layout on desktop |
 
@@ -71,7 +72,7 @@ Each user picks their situation in a short first-login onboarding. The rules are
 ```mermaid
 stateDiagram-v2
     direction LR
-    [*] --> Planned: idea marked Ready,\nor plan says "buy now"
+    [*] --> Planned: plan or review\nsays "buy now"
     Planned --> PreCleared: approval from compliance\n(valid same day)
     PreCleared --> OrderEntered: order placed in Kite\n(by the person, not the app)
     OrderEntered --> Executed: filled
@@ -107,7 +108,7 @@ flowchart LR
     subgraph Vercel["Vercel"]
         Proxy["proxy.ts<br/>session refresh, 2FA gate,<br/>demo routing"]
         Pages["App Router pages<br/>(desk), /login, /mfa, /demo"]
-        API["API routes<br/>/api/kite/login · callback · sync · logout"]
+        API["API routes<br/>/api/kite/* · /api/market/history"]
     end
 
     subgraph Supabase["Supabase"]
@@ -117,6 +118,7 @@ flowchart LR
     end
 
     Kite["Zerodha Kite Connect<br/>(read-only)"]
+    Prices["Daily closing prices<br/>(NSE stocks, Nifty 50)"]
 
     subgraph Agent["Scheduled Claude agent"]
         Runs["Weekday morning runs"]
@@ -129,6 +131,7 @@ flowchart LR
     RT -- "live updates" --> UI
     UI --> API
     API -- "holdings, trades,<br/>positions, margins" --> Kite
+    API -- "history for Returns" --> Prices
     Runs -- "read desk,<br/>write plan / review / brief" --> DB
     Runs -- "fills and prices" --> Kite
     Runs -- "unlock and tax dates" --> Cal
@@ -162,7 +165,6 @@ One JSON document per item keeps the schema tiny and lets the app and the mornin
 | `prefs` | The investor profile |
 | `capital` | Money added, or a planned withdrawal with a target date |
 | `plan` | Vision, horizon, budget, plan items (qty, entry range, target, thesis) and a change log |
-| `idea` | Watchlist entry with thesis, levels and checklist |
 | `clr` | A trade moving through the pipeline |
 | `lot` / `sell` | An executed buy (one lot each) and a realised sale matched to its lot |
 | `px` | Last known price for a symbol |
@@ -208,7 +210,7 @@ sequenceDiagram
 
 The theme is called **Night market**: a deep indigo brand colour with a warm marigold accent, a warm paper background in light mode and deep ink in dark mode.
 
-- **Phone first.** It is mostly used on a phone at the office, so there's a floating bottom tab bar (Home, Trades, Holdings, Ideas, More), bottom-sheet forms, large tap targets, and numbers you can read at a glance. On a laptop it opens up into a wider layout with top tabs.
+- **Phone first.** It is mostly used on a phone at the office, so there's a floating bottom tab bar (Home, Trades, Holdings, Returns, More), bottom-sheet forms, large tap targets, and numbers you can read at a glance. On a laptop it opens up into a wider layout with top tabs.
 - **One question per screen.** Home answers "what do I need to do today?"; every other tab answers one thing.
 - **Plain language.** "Free to sell on 4 Jan" rather than "T+60 lock". Calls say what to do, how much, at what price, and why, in one line.
 - **Status by colour and shape.** Pills for pipeline stages, a glow on cards that need attention, green and red only for money.
@@ -229,6 +231,7 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 - **Real capital, not just entered capital.** The plan is sized on money the user says they've set aside, but the home card shows what's actually in the broker, so a funding gap is visible.
 - **Real fill prices.** Prices typed into the pipeline are replaced by Kite's average fill price on sync, so returns and tax dates use what actually happened.
 - **AI outside the app.** The analysis runs as a scheduled agent with database access, not as an API key shipped to the browser. The app just renders what it wrote.
+- **Benchmark with the same money.** Comparing a percentage return with the Nifty's percentage over a fixed period flatters or punishes you depending on when money went in. Instead every buy is mirrored into the Nifty on the same day, so the two lines always hold the same rupees.
 - **A demo you can't break.** The public demo uses sample investors and sample numbers in the browser only, with a practice 2FA step, so anyone can see the full product without an account or any risk to real data.
 
 ## Project structure
@@ -237,15 +240,18 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 .
 ├── src/
 │   ├── app/
-│   │   ├── (desk)/            # signed-in screens: home, trades, holdings, ideas,
-│   │   │                      # upcoming, market, profile, setup, more
+│   │   ├── (desk)/            # signed-in screens: home, trades, holdings, returns,
+│   │   │                      # upcoming, market, profile and settings, more
 │   │   ├── api/kite/          # read-only Kite Connect: login, callback, sync, logout
+│   │   ├── api/market/        # daily closing prices for the Returns page
 │   │   ├── demo/              # public demo entry with practice 2FA
 │   │   ├── login/  mfa/       # password sign-in, then TOTP enrol / verify
 │   │   ├── layout.tsx  globals.css  icon.svg
 │   ├── components/            # shell, widgets, forms, sheets, Kite panel, tour, theme
 │   ├── lib/
 │   │   ├── domain.ts          # rules: locks, FIFO, capital, stages (pure functions)
+│   │   ├── returns.ts         # portfolio vs Nifty 50 and XIRR
+│   │   ├── tax.ts             # STCG / LTCG estimates and the ITR export
 │   │   ├── store.tsx          # data provider: Supabase + realtime, demo mode
 │   │   ├── demo.ts            # sample investors for the demo
 │   │   ├── csv.ts             # broker tradebook import

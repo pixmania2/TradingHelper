@@ -9,9 +9,9 @@ type Step = "pick" | "login" | "code";
 
 const PERSONAS: { id: Persona; name: string; who: string; shows: string[] }[] = [
   { id: "new", name: "Asha · new investor", who: "Works at a financial firm: every trade is pre-cleared and held at least 60 days.",
-    shows: ["A long-term plan with exact buys", "Pre-clearance pipeline and 60-day locks", "Capital, withdrawals and plan updates"] },
+    shows: ["A long-term plan with exact buys", "Pre-clearance pipeline and 60-day locks", "Capital, withdrawals and plan updates", "Returns vs Nifty 50 and tax before selling"] },
   { id: "pro", name: "Ravi · seasoned investor", who: "Trades freely, no firm rules. Has a large existing portfolio.",
-    shows: ["Weekly portfolio review: hold, add, trim, exit", "New ideas that fit his profile", "Importing holdings from Kite"] },
+    shows: ["Weekly portfolio review: hold, add, trim, exit", "New ideas that fit his profile", "Importing holdings from Kite", "Returns vs Nifty 50 and tax on each holding"] },
 ];
 
 /** Fake QR: a fixed pattern, clearly labelled as a demo. */
