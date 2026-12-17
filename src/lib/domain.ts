@@ -114,9 +114,11 @@ export function capitalInfo(items: Items) {
   const ks = items.get("kite_sync") as unknown as { cash?: number; cashAt?: string } | undefined;
   const zerodhaCash = typeof ks?.cash === "number" ? ks.cash : null;
   const zerodhaAt = zerodhaCash != null ? ks?.cashAt || null : null;
-  const cash = zerodhaCash ?? total + realised - invested;
+  // Cash the desk expects (entries minus what's invested). Zerodha's idle cash is shown beside it, not mixed in,
+  // so new money that hasn't been transferred yet still counts as yours and shows up as "to move into Zerodha".
+  const cash = total + realised - invested;
   const actual = zerodhaCash != null ? invested + zerodhaCash : null;
-  const toFund = zerodhaCash != null ? Math.max(0, planned + reserved - zerodhaCash) : 0;
+  const toFund = zerodhaCash != null ? Math.max(0, Math.max(cash, planned + reserved) - zerodhaCash) : 0;
   const spare = Math.max(0, cash - planned - waiting - reserved);
   let run = 0;
   const withdrawals = upcoming.map((e) => { run += e.amount; return { e, days: e.by ? diff(today(), e.by) : null, fromCash: Math.min(e.amount, Math.max(0, cash - (run - e.amount))), needsSelling: Math.max(0, run - Math.max(0, cash)) - Math.max(0, run - e.amount - Math.max(0, cash)) }; });

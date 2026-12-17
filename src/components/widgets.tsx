@@ -185,7 +185,7 @@ export function CapitalCard() {
     { k: "Planned to buy", v: c.planned, bar: "bg-[#38bdf8]", dot: "bg-[#38bdf8]" },
     { k: "New, not in plan yet", v: c.waiting, bar: "bg-[repeating-linear-gradient(45deg,var(--accent)_0_6px,color-mix(in_oklab,var(--accent)_55%,transparent)_6px_12px)]", dot: "bg-accent" },
     { k: "Set aside to withdraw", v: c.reserved, bar: "bg-[repeating-linear-gradient(45deg,var(--hot)_0_6px,color-mix(in_oklab,var(--hot)_55%,transparent)_6px_12px)]", dot: "bg-hot" },
-    { k: c.zerodhaCash != null ? "Spare in Zerodha" : "Spare cash", v: c.spare, bar: "bg-ok", dot: "bg-ok" },
+    { k: "Spare cash", v: c.spare, bar: "bg-ok", dot: "bg-ok" },
   ];
   const segs = parts.filter((x) => x.v > 0.5);
   const denom = segs.reduce((a, x) => a + x.v, 0) || 1;
@@ -210,7 +210,7 @@ export function CapitalCard() {
         {segs.map((x, k) => <i key={x.k} className={cx("block origin-left animate-grow rounded-full", x.bar)} style={{ width: `${x.v / denom * 100}%`, animationDelay: `${k * 90}ms` }} title={`${x.k} ${inr(x.v)}`} />)}
       </div>
       <div className="mt-3 grid grid-cols-2 gap-2 md:grid-cols-5">
-        {parts.filter((x) => x.v > 0.5 || ["Invested", "Planned to buy", "Spare cash", "Spare in Zerodha"].includes(x.k)).map((x) => (
+        {parts.filter((x) => x.v > 0.5 || ["Invested", "Planned to buy", "Spare cash"].includes(x.k)).map((x) => (
           <div key={x.k} className="rounded-2xl bg-panel2 px-3 py-2.5">
             <span className="flex items-center gap-1.5 text-[11.5px] text-mute"><i className={cx("size-2 rounded-full", x.dot)} />{x.k}</span>
             <b className="num text-lg">{inr(x.v)}</b>
@@ -236,7 +236,7 @@ export function CapitalCard() {
       {c.toFund > 0.5 && (
         <div className="mt-4 flex animate-pop items-start gap-3 rounded-2xl border border-[#387ed1]/40 bg-[#387ed1]/10 px-4 py-3 text-sm">
           <span className="mt-0.5 flex-none text-base" aria-hidden>₹</span>
-          <p><b>Add {inr(c.toFund)} to Zerodha</b> to cover the planned buys{c.reserved > 0 ? " and withdrawals" : ""}. Kite shows {inr(c.zerodhaCash || 0)} idle; the plan still needs {inr(c.planned + c.reserved)}.</p>
+          <p><b>Move {inr(c.toFund)} into Zerodha.</b> The desk has {inr(Math.max(c.cash, c.planned + c.reserved))} not yet invested{c.waiting > 0.5 ? " (including new money you added)" : ""}, but Kite shows only {inr(c.zerodhaCash || 0)} idle. If you already moved it, sync from Kite again.</p>
         </div>
       )}
       {c.waiting > 0.5 && (
