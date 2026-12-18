@@ -101,7 +101,7 @@ export default function Returns() {
                 {r.long ? <Tag tone="ok">Long-term</Tag> : <Tag>Short-term · long-term from {fd(r.ltDate)}</Tag>}
                 {c.holdDays > 0 && !r.sellable && <Tag tone="hot">Locked till {fd(r.sellableOn)}</Tag>}
                 {r.taxNow == null ? <span className="mute">Enter or sync a price to estimate</span>
-                  : r.gain! < 0 ? <span className="mute">Selling books a loss that cuts tax by about {inr(-r.taxNow)}</span>
+                  : r.gain! < 0 ? <span className="mute">{-r.taxNow >= 1 ? <>Selling books a loss that cuts this year&apos;s tax by about {inr(-r.taxNow)}</> : <>Selling books a {inr(-r.gain!)} loss: no gains to set it against this year, so it carries forward up to 8 years (file your ITR on time)</>}</span>
                   : <span>Tax if sold today <b className="num">{inr(r.taxNow)}</b>{r.taxNow < 1 && r.gain! > 0 && <span className="mute"> · covered by {r.long ? "the ₹1.25 lakh allowance" : "losses booked this year"}</span>}</span>}
                 {r.saving != null && r.saving > 1 && <span className="font-semibold text-ok">Wait {r.daysToLong} days to save about {inr(r.saving)}</span>}
               </div>

@@ -30,7 +30,7 @@ const NEW: Step[] = [
 const PRO: Step[] = [
   { path: "/", title: "Welcome to Ravi's desk", body: "Ravi has traded for years, with no employer rules. He doesn't need a starter plan; he wants to manage what he owns and find better places for new money. Same app, different settings." },
   { path: "/", title: "Your day at a glance", find: /^Trade desk$/, body: "Without a holding rule, the header shows stocks held, current value, trades in progress and overall return instead of lock timers." },
-  { path: "/", title: "Portfolio review", find: /^Portfolio review$/, body: "Every week Claude reviews each holding and gives a call (Hold, Add, Trim or Exit) with a reason, flags concentration risk, and suggests tax-aware moves like booking losses against gains." },
+  { path: "/", title: "Portfolio review", find: /^Portfolio review$/, body: "Every week Claude reviews each holding, lists only the ones that need action (Add, Trim or Exit) with a reason, sums up the rest in a line, flags concentration risk, and suggests tax-aware moves like booking losses against gains." },
   { path: "/", title: "Ideas that fit him", find: /Worth a look/, body: "New ideas picked for his profile (sectors he likes, risk and horizon), each with an entry range, target and suggested size." },
   { path: "/", title: "Capital", find: /Capital for investing|Actual capital/, body: "Money added or set aside to withdraw. After a Kite sync, idle cash in Zerodha shows as actual capital." },
   { path: "/", title: "Claude's morning runs", find: /^Portfolio review$/, body: RUNS },

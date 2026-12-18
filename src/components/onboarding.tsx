@@ -28,7 +28,7 @@ export function Onboarding() {
     <section className="mx-auto max-w-2xl animate-rise">
       <p className="eyebrow mb-1">Welcome{name ? `, ${name}` : ""}</p>
       <h2 className="text-[26px] md:text-3xl">Let&apos;s set up your desk</h2>
-      <p className="mute mt-1 mb-5">Three quick questions. You can change any of this later in Setup.</p>
+      <p className="mute mt-1 mb-5">Three quick questions. You can change any of this later in Profile and settings.</p>
       <div className="panel grid gap-6">
         <div><h3 className="mb-2 text-lg">How long have you been investing?</h3>
           <Choice value={exp} set={setExp} options={[["New", "Just starting", "Claude builds a starter plan with exact buys."], ["Experienced", "A seasoned trader", "Claude reviews your portfolio and suggests what to add, trim or exit."]]} /></div>

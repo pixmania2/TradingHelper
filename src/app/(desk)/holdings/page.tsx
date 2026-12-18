@@ -121,7 +121,7 @@ export default function Holdings() {
             </div>
           );
         })}
-        <p className="mute mt-2">{c.holdDays > 0 ? `Lock = trade date + ${c.holdDays} calendar days (change in Setup). ` : ""} Sold within 12 months: short-term gains, taxed at 20%. After 12 months: long-term, 12.5% above ₹1.25 lakh a year. Check current rules before filing.</p>
+        <p className="mute mt-2">{c.holdDays > 0 ? `Lock = trade date + ${c.holdDays} calendar days (change in Profile and settings). ` : ""} Sold within 12 months: short-term gains, taxed at 20%. After 12 months: long-term, 12.5% above ₹1.25 lakh a year. Check current rules before filing.</p>
       </div>
     </Section>}
     {sells.length > 0 && <Section eyebrow="Realised" title="Closed trades">

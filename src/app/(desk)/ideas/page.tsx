@@ -83,7 +83,7 @@ export default function Ideas() {
               <div className="rounded-xl bg-panel2 px-2.5 py-2"><span className="text-[11px] text-mute">Target</span><b className="num block text-base">{inr(i.target, 1)}</b><span className="text-ok">{pct(up)}</span></div>
               <div className="rounded-xl bg-panel2 px-2.5 py-2"><span className="text-[11px] text-mute">Exit if</span><b className="num block text-base">{inr(i.stop, 1)}</b><span className="text-hot">{pct(dn)}</span></div>
             </div> : null}
-            <p className="mute">{rr && `Reward to risk ${rr} : 1 · `}Checklist {ok}/3{p ? ` · Last price ${inr(p, 1)}` : ""}{c.capital && i.entry ? ` · Size ${Math.floor(c.capital * c.maxPct / 100 / i.entry)} sh` : ""}</p>
+            <p className="mute">{rr && `Reward to risk ${rr} : 1 · `}Checklist {ok}/3{p ? ` · Last price ${inr(p, 1)}` : ""}{c.capital && i.entry ? ` · Max ${Math.floor(c.capital * c.maxPct / 100 / i.entry)} sh at your ${c.maxPct}% limit` : ""}</p>
             <div className="mt-auto flex flex-wrap gap-2">
               <button className="btn btn-sm" onClick={() => act.idea(i)}>Edit</button>
               {(i.status === "Watching" || i.status === "Ready") && <button className="btn btn-sm" onClick={() => act.fromIdea(i)}>Start trade</button>}
