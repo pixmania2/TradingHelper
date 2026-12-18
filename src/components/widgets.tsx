@@ -304,7 +304,16 @@ export function ReviewSection() {
         </div>
         <p className="mt-3 text-[15px]">{a.outlook}</p>
         {a.summary?.topRisk && <p className="mt-3 rounded-2xl bg-panel px-3 py-2 text-sm"><b>Biggest risk:</b> {a.summary.topRisk}</p>}
-        <Calls list={a.actions} />
+        <Calls list={a.actions?.filter((x) => x.call !== "Hold")} />
+        {(() => {
+          const holds = (a.actions || []).filter((x) => x.call === "Hold");
+          if (!holds.length && !a.rest) return null;
+          return <div className="mt-3 rounded-2xl bg-panel px-3 py-2.5 text-sm">
+            <p><b>Everything else: hold.</b> {a.rest && <span className="text-mute">{a.rest}</span>}</p>
+            {holds.length > 0 && <details className="mt-1.5"><summary className="cursor-pointer text-mute">{holds.length} holdings, no action needed</summary>
+              <div className="mt-2 grid gap-1.5">{holds.map((x, i) => <p key={i} className="text-[13px]"><b>{x.sym}</b> <span className="text-mute">{x.reason}</span></p>)}</div></details>}
+          </div>;
+        })()}
         <Sources list={a.sources} />
       </section>
       <section className="panel self-start">
