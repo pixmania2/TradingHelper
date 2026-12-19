@@ -5,7 +5,7 @@ import { useDesk } from "@/lib/store";
 import { cfg } from "@/lib/domain";
 import { fd, inr, pct, today } from "@/lib/format";
 import { NIFTY, performance, pieces, type Series } from "@/lib/returns";
-import { fyList, fyOf, lotTaxes, RATES, realised, taxCsv, taxFor } from "@/lib/tax";
+import { fyList, fyOf, incomeTax, lotTaxes, marginalRate, RATES, realised, REGIMES, taxCsv, taxFor, taxProfile } from "@/lib/tax";
 import { demoHistory } from "@/lib/demo";
 import { PerfChart } from "@/components/chart";
 import { cx, Empty, Section, SymBadge, Tag } from "@/components/ui";
@@ -49,13 +49,13 @@ export default function Returns() {
   const perf = useMemo(() => (hist.series ? performance(items, hist.series) : null), [items, hist.series]);
   const missing = [...new Set([...(perf?.missing || []), ...hist.missing.filter((s) => s !== NIFTY)])];
 
-  const c = cfg(items), slab = (c.taxSlab ?? 30) / 100;
+  const c = cfg(items), profile = taxProfile(c), it = incomeTax(profile), slab = marginalRate(profile);
   const tax = useMemo(() => lotTaxes(items), [items]);
   const fys = useMemo(() => fyList(items), [items]);
   const [fyLabel, setFy] = useState(fyOf(today()).label);
   const fy = fys.find((f) => f.label === fyLabel) || fys[0];
   const fyGains = realised(items).filter((g) => g.date >= fy.start && g.date <= fy.end);
-  const fySum = taxFor(fyGains, slab);
+  const fySum = taxFor(fyGains, profile);
   const download = () => {
     const blob = new Blob([taxCsv(items, fy)], { type: "text/csv" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `capital-gains-${fy.label.replace(/\s/g, "-")}.csv`; a.click();
@@ -88,7 +88,7 @@ export default function Returns() {
           <Tile label="Booked this year: short-term" value={signed(tax.gains.filter((g) => !g.long).reduce((a, g) => a + g.gain, 0))} sub={`taxed ${RATES.stcg * 100}%`} />
           <Tile label="Booked this year: long-term" value={signed(tax.gains.filter((g) => g.long).reduce((a, g) => a + g.gain, 0))} sub={`${RATES.ltcg * 100}% above ₹1.25 lakh`} />
           <Tile label="Tax-free allowance left" value={inr(tax.base.allowanceLeft)} sub="for long-term gains" />
-          <Tile label="Estimated tax so far" value={inr(tax.base.tax)} sub="incl. 4% cess" />
+          <Tile label="Estimated tax so far" value={inr(tax.base.tax)} sub={tax.base.overRebate ? "gains pushed income past ₹12 lakh, so the 87A rebate is lost" : it ? "extra over tax on income, incl. cess" : "incl. 4% cess"} tone={tax.base.overRebate ? "hot" : undefined} />
         </div>
         {tax.rows.length ? <div className="mt-5">
           {tax.rows.map((r) => (
@@ -108,7 +108,7 @@ export default function Returns() {
             </div>
           ))}
         </div> : <div className="mt-4"><Empty icon="₹">No open holdings.</Empty></div>}
-        <p className="mute mt-3 text-[13px]">Listed shares and ETFs held over 12 months are long-term: {RATES.ltcg * 100}% above ₹1.25 lakh of gains a year. Within 12 months: {RATES.stcg * 100}%. Bonds sold within 12 months are taxed at your slab ({Math.round(slab * 100)}%, change in <Link className="underline" href="/profile">Profile and settings</Link>). Losses are set off the way the law allows. Leaves out surcharge, STT and charges, so use Zerodha Console&apos;s tax P&amp;L when filing.</p>
+        <p className="mute mt-3 text-[13px]">Listed shares and ETFs held over 12 months are long-term: {RATES.ltcg * 100}% above ₹1.25 lakh of gains a year. Within 12 months: {RATES.stcg * 100}%. Bonds sold within 12 months are taxed at your slab ({it ? <>{REGIMES[it.regime].label.toLowerCase()}, {Math.round(slab * 100)}% from your compensation{it.rebateRoom > 0 && it.regime === "new" ? ", tax-free while total income stays under ₹12 lakh" : ""}</> : <>{Math.round(slab * 100)}%: add your compensation to work it out</>}, change in <Link className="underline" href="/profile">Profile and settings</Link>). Losses are set off the way the law allows. Leaves out surcharge, STT and charges, so use Zerodha Console&apos;s tax P&amp;L when filing.</p>
       </div>
     </Section>
 

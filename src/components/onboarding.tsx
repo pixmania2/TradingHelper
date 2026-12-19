@@ -24,11 +24,12 @@ export function Onboarding() {
   const [pre, setPre] = useState("no");
   const [hold, setHold] = useState("0");
   const [maxPct, setMax] = useState("15");
+  const [comp, setComp] = useState("");
   return (
     <section className="mx-auto max-w-2xl animate-rise">
       <p className="eyebrow mb-1">Welcome{name ? `, ${name}` : ""}</p>
       <h2 className="text-[26px] md:text-3xl">Let&apos;s set up your desk</h2>
-      <p className="mute mt-1 mb-5">Three quick questions. You can change any of this later in Profile and settings.</p>
+      <p className="mute mt-1 mb-5">A few quick questions. You can change any of this later in Profile and settings.</p>
       <div className="panel grid gap-6">
         <div><h3 className="mb-2 text-lg">How long have you been investing?</h3>
           <Choice value={exp} set={setExp} options={[["New", "Just starting", "Claude builds a starter plan with exact buys."], ["Experienced", "A seasoned trader", "Claude reviews your portfolio and suggests what to add, trim or exit."]]} /></div>
@@ -41,9 +42,13 @@ export function Onboarding() {
           <label className="block text-[13px] font-semibold text-mute">Most in one stock (% of capital)
             <input className="mt-1.5 font-normal" type="number" inputMode="decimal" value={maxPct} onChange={(e) => setMax(e.target.value)} /></label>
         </div>
+        <label className="block text-[13px] font-semibold text-mute">Total yearly compensation (₹, before tax)
+          <input className="mt-1.5 font-normal" type="number" inputMode="numeric" placeholder="e.g. 1200000" value={comp} onChange={(e) => setComp(e.target.value)} />
+          <span className="mt-1 block text-xs font-normal">Optional, private to your login. Works out your tax slab (new regime, salaried; change it in settings), so tax estimates are right for you.</span></label>
         <button className="btn btn-pri" onClick={() => put({
           id: "settings", type: "settings", experience: exp, preclear: pre === "yes", holdDays: Math.max(0, Math.round(Number(hold) || 0)),
           validDays: 1, capital: 0, maxPct: Number(maxPct) || 15, onboarded: true,
+          ...(Number(comp) > 0 ? { comp: Number(comp), salaried: true, regime: "new" } : {}),
         } as Settings)}>Set up my desk →</button>
       </div>
     </section>
