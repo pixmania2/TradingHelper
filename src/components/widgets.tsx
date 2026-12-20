@@ -244,7 +244,7 @@ export function CapitalCard() {
       {c.waiting > 0.5 && (
         <div className="mt-4 flex animate-pop items-start gap-3 rounded-2xl border border-accent/40 bg-accentsoft px-4 py-3 text-sm">
           <span className="relative mt-1 flex size-2.5 flex-none"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" /><span className="relative inline-flex size-2.5 rounded-full bg-accent" /></span>
-          <p><b>{inr(c.waiting)} is waiting to be planned.</b> Claude adds it to the plan on the next run (weekdays 8:47 AM, or Friday 8 PM). The plan check will say what changed.</p>
+          <p><b>{inr(c.waiting)} is waiting to be planned.</b> Claude adds it to the plan on the next run (weekdays 8:47 AM, or Friday 8 PM). Idle cash in Zerodha counts automatically after a Kite sync. The plan check will say what changed.</p>
         </div>
       )}
       {c.gap < -0.5 && (
