@@ -100,27 +100,32 @@ export function capitalInfo(items: Items) {
   const virtualBase = !entries.length && base > 0;
   if (virtualBase) entries = [{ id: "", type: "capital", date: P?.created || today(), amount: base, note: "Starting capital" }];
   const isOut = (e: Capital) => e.kind === "withdraw";
-  const total = entries.reduce((a, e) => a + (isOut(e) ? (e.done ? -e.amount : 0) : e.amount || 0), 0);
+  const logged = entries.reduce((a, e) => a + (isOut(e) ? (e.done ? -e.amount : 0) : e.amount || 0), 0);
   const upcoming = entries.filter((e) => isOut(e) && !e.done).sort((a, b) => ((a.by || "") < (b.by || "") ? -1 : 1));
   const reserved = upcoming.reduce((a, e) => a + e.amount, 0);
   const invested = openLots(items).reduce((a, l) => a + l.qty * l.price, 0);
   const realised = all<Sell>(items, "sell").reduce((a, s) => a + (s.price - s.buyPrice) * s.qty, 0);
+  // Idle cash read from Zerodha on the last Kite sync.
+  const ks = items.get("kite_sync") as unknown as { cash?: number; cashAt?: string } | undefined;
+  const zerodhaCash = typeof ks?.cash === "number" ? ks.cash : null;
+  const zerodhaAt = zerodhaCash != null ? ks?.cashAt || null : null;
+  const actual = zerodhaCash != null ? invested + zerodhaCash : null;
+  // Money sitting in Zerodha beyond what was logged counts as new money for the plan, without an "Add money" entry.
+  // (Only upward: money taken out of Zerodha is logged with "Take out", so a transfer in flight never shrinks the plan.)
+  const found = actual != null && actual - realised - logged > 100 ? actual - realised - logged : 0;
+  if (found) entries = [...entries, { id: "", type: "capital", date: (zerodhaAt || today()).slice(0, 10), amount: found, note: "Idle cash in Zerodha (from Kite sync)" }];
+  const total = logged + found;
   const planned = (P?.items || []).reduce((a, i) => a + Math.max(0, i.qty - planBought(items, i.sym)) * (i.entryHigh || 0), 0);
   const budget = P?.budget || 0;
   const forPlan = total - reserved;
   const gap = P ? forPlan - budget : 0;
   const waiting = Math.max(0, gap);
-  // Idle cash read from Zerodha on the last Kite sync wins over the cash worked out from entries.
-  const ks = items.get("kite_sync") as unknown as { cash?: number; cashAt?: string } | undefined;
-  const zerodhaCash = typeof ks?.cash === "number" ? ks.cash : null;
-  const zerodhaAt = zerodhaCash != null ? ks?.cashAt || null : null;
   // Cash the desk expects (entries minus what's invested). Zerodha's idle cash is shown beside it, not mixed in,
   // so new money that hasn't been transferred yet still counts as yours and shows up as "to move into Zerodha".
   const cash = total + realised - invested;
-  const actual = zerodhaCash != null ? invested + zerodhaCash : null;
   const toFund = zerodhaCash != null ? Math.max(0, Math.max(cash, planned + reserved) - zerodhaCash) : 0;
   const spare = Math.max(0, cash - planned - waiting - reserved);
   let run = 0;
   const withdrawals = upcoming.map((e) => { run += e.amount; return { e, days: e.by ? diff(today(), e.by) : null, fromCash: Math.min(e.amount, Math.max(0, cash - (run - e.amount))), needsSelling: Math.max(0, run - Math.max(0, cash)) - Math.max(0, run - e.amount - Math.max(0, cash)) }; });
-  return { entries, virtualBase, total, invested, realised, planned, waiting, cash, spare, budget, reserved, withdrawals, gap, zerodhaCash, zerodhaAt, actual, toFund };
+  return { entries, virtualBase, total, found, invested, realised, planned, waiting, cash, spare, budget, reserved, withdrawals, gap, zerodhaCash, zerodhaAt, actual, toFund };
 }
