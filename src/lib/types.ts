@@ -4,6 +4,7 @@ export type Side = "Buy" | "Sell" | "Apply IPO";
 
 export interface Base { id: string; type: string; upd?: number }
 export interface Settings extends Base { type: "settings"; holdDays: number; validDays: number; capital: number; maxPct: number; preclear?: boolean; experience?: string; onboarded?: boolean;
+  /** Where holdings come from: Zerodha Kite sync (default) or an uploaded holdings statement (any other broker). */ broker?: "kite" | "statement";
   /** Fallback when no compensation is given. */ taxSlab?: number;
   /** Total yearly compensation and other income, before tax (₹). */ comp?: number; salaried?: boolean; regime?: "new" | "old"; /** Old regime only: 80C, HRA and so on. */ deductions?: number }
 export interface Lot extends Base { type: "lot"; sym: string; kind?: Kind; qty: number; orig?: number; price: number; date: string; dateApprox?: boolean; nifty?: number | null; tids?: string[]; ref?: string }
