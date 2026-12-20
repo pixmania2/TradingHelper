@@ -1,6 +1,6 @@
 // Reads the text out of a document in the browser, so the file itself never leaves the device.
 // Only the text is saved (privately, with the idea) for the morning runs to read.
-export const DOC_LIMIT = 120_000; // characters kept per document
+export const DOC_LIMIT = 1_500_000; // characters kept per document (a 250-page report is about 600k)
 export const DOC_TYPES = ".pdf,.txt,.md,.csv,.json";
 
 export async function extractText(file: File): Promise<{ text: string; pages?: number; truncated: boolean }> {
@@ -12,10 +12,13 @@ export async function extractText(file: File): Promise<{ text: string; pages?: n
     const doc = await pdfjs.getDocument({ data: new Uint8Array(await file.arrayBuffer()), isEvalSupported: false, useSystemFonts: true }).promise;
     pages = doc.numPages;
     const out: string[] = [];
-    for (let i = 1; i <= doc.numPages && out.join("\n").length < DOC_LIMIT; i++) {
+    let len = 0;
+    for (let i = 1; i <= doc.numPages && len < DOC_LIMIT; i++) {
       const page = await doc.getPage(i);
       const tc = await page.getTextContent();
-      out.push(tc.items.map((x) => ("str" in x ? x.str + (x.hasEOL ? "\n" : " ") : "")).join("").replace(/[ \t]+\n/g, "\n"));
+      const t = tc.items.map((x) => ("str" in x ? x.str + (x.hasEOL ? "\n" : " ") : "")).join("").replace(/[ \t]+\n/g, "\n");
+      out.push(t); len += t.length + 20;
+      page.cleanup();
     }
     await doc.destroy();
     text = out.map((p, i) => `--- Page ${i + 1} ---\n${p.trim()}`).join("\n\n");
