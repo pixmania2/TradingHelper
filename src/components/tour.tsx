@@ -99,7 +99,7 @@ export function Tour() {
     <aside aria-label="Demo tour" className="fixed inset-x-3 bottom-[calc(100px+env(safe-area-inset-bottom))] z-40 animate-pop rounded-3xl border border-line bg-panel p-4 shadow-2xl md:inset-x-auto md:right-6 md:bottom-6 md:w-[400px]">
       <div className="mb-1.5 flex items-center gap-2">
         <span className="eyebrow flex-1">Tour · {st.i + 1} of {steps.length}</span>
-        <button className="btn btn-ghost btn-sm" onClick={() => save({ ...st, open: false })} aria-label="Minimise tour">Hide</button>
+        <button className="btn btn-sm" onClick={() => save({ ...st, open: false })} aria-label="Minimise tour">Hide</button>
       </div>
       <div className="mb-2 flex gap-1" aria-hidden>{steps.map((_, i) => <i key={i} className={cx("h-1 flex-1 rounded-full", i <= st.i ? "bg-brand" : "bg-panel2")} />)}</div>
       <h3 className="font-display text-xl">{s.title}</h3>

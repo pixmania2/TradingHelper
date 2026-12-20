@@ -58,7 +58,7 @@ export default function Mfa() {
             <button className="btn btn-pri mt-1 w-full" type="submit" disabled={busy}>{busy ? "Checking…" : "Verify →"}</button>
           </>}
           {err && <p className="mt-3 animate-pop rounded-xl bg-hotsoft px-3 py-2 text-sm font-semibold text-hot" role="alert">{err}</p>}
-          <button type="button" className="btn btn-ghost btn-sm mt-3 w-full" onClick={async () => { await supabase().auth.signOut(); location.replace("/login"); }}>Use a different account</button>
+          <button type="button" className="btn btn-sm mt-3 w-full" onClick={async () => { await supabase().auth.signOut(); location.replace("/login"); }}>Use a different account</button>
         </form>
       </div>
     </div>
