@@ -77,7 +77,7 @@ export default function Demo() {
             <label className="mb-3 block text-[13px] font-semibold text-mute">Username<input className="mt-1.5 font-normal" value="demo" readOnly /></label>
             <label className="mb-3 block text-[13px] font-semibold text-mute">Password<input className="mt-1.5 font-normal" type="password" value="demo-password" readOnly /></label>
             <button className="btn btn-pri mt-1 w-full" type="submit" autoFocus>Sign in →</button>
-            <button type="button" className="btn btn-ghost btn-sm mt-2 w-full" onClick={() => setStep("pick")}>← Back</button>
+            <button type="button" className="btn btn-sm mt-2 w-full" onClick={() => setStep("pick")}>← Back</button>
           </form>}
 
           {step === "code" && <form onSubmit={(e) => {
