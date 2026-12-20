@@ -45,4 +45,10 @@ export interface Advice extends Base {
 export interface Brief extends Base {
   type: "brief"; date: string; headline?: string; points?: string[]; watch?: { sym?: string; note?: string }[]; sources?: Source[];
 }
-export type Item = Prefs | Capital | Settings | Lot | Sell | Trade | Idea | Doc | DeskEvent | Note | Price | Plan | Advice | Brief;
+/** The user's answer to one of Claude's recommendations. The id is fixed per recommendation (see decisionId). */
+export interface Decision extends Base {
+  type: "decision"; src: "call" | "newidea" | "review"; sym: string; call: string; recDate: string;
+  status: "accepted" | "rejected"; reason?: string; detail?: string; date: string;
+  /** Written by Claude's run once it has taken the answer into account. */ seen?: string; reply?: string;
+}
+export type Item = Decision | Prefs | Capital | Settings | Lot | Sell | Trade | Idea | Doc | DeskEvent | Note | Price | Plan | Advice | Brief;

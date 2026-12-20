@@ -7,6 +7,7 @@ import { DOC_TYPES, extractText } from "@/lib/extract";
 import { useSheet } from "@/components/sheet";
 import type { Doc, Idea } from "@/lib/types";
 import { useActions } from "@/components/actions";
+import { Decide } from "@/components/decide";
 import { Card, Cards, CALL_TONE, Empty, Section, Sources, SymBadge, Tag } from "@/components/ui";
 
 const PLAYBOOK = [
@@ -75,6 +76,7 @@ export default function Ideas() {
             {i.review ? <div className="rounded-2xl border border-brand/25 bg-brandsoft/60 p-3 text-sm">
               <div className="mb-1 flex items-center gap-2"><b>Claude&apos;s take</b><Tag tone={CALL_TONE[i.review.verdict] || "brand"}>{i.review.verdict}</Tag><span className="ml-auto text-xs text-mute">{fd(i.review.date)}</span></div>
               <p>{i.review.notes}</p><Sources list={i.review.sources} max={3} />
+              <Decide src="review" sym={i.sym} call={i.review.verdict} recDate={i.review.date} />
             </div> : null}
             {i.ask && i.status !== "Dropped" && <p className="flex items-center gap-2 text-sm font-semibold text-warn"><span className="size-2 animate-pulse rounded-full bg-accent" />{i.review ? "Changed since: Claude re-checks it in the next morning run" : "Claude checks this in the next morning run"}</p>}
             <Docs idea={i} />

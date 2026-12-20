@@ -89,10 +89,11 @@ For a user without the pre-clearance rule the "Pre-cleared" stage is skipped.
 
 ### The morning runs
 
-The app itself has no AI inside it. A scheduled Claude agent runs before market open on weekdays, reads each user's desk, and writes back:
+The app itself has no AI inside it. Scheduled Claude agents read each user's desk and write back:
 
-- **Monday, plan check** (or full portfolio review for the rule-free user): is the plan on track, re-tune it if capital, withdrawals or the investor profile changed, concrete calls with price, quantity and hold period.
-- **Tuesday to Friday, daily brief**: a short, sourced market note, and only the changes that matter for what you hold. Quiet days stay quiet.
+- **Friday 8 PM, plan check** (or full portfolio review for the rule-free user): is the plan on track, re-tune it if capital, withdrawals or the investor profile changed, concrete calls with price, quantity and hold period.
+- **Monday to Friday 8:47 AM, daily brief**: a short, sourced market note, and only the changes that matter for what you hold. Monday's run also catches anything that changed over the weekend. Quiet days stay quiet.
+- **Accept or reject**: every call, suggested idea and idea review has Accept and Reject buttons (a rejection asks why). The next run reads the answers, stops repeating rejected calls, and pivots based on the reason.
 
 The plan is deliberately **stable**. A daily run is not allowed to rewrite it on a whim; it only changes when something real changes (new money, a withdrawal, a new profile, a broken thesis), and every change is logged under "Plan updates" with the reason.
 
