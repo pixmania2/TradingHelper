@@ -7,7 +7,7 @@ import { cx } from "./ui";
 
 interface Step { path: string; title: string; body: string; find?: RegExp; tip?: string }
 
-const RUNS = "Every Monday at 8:37 AM Claude does a full check: is the plan on track, what to buy or sell this week (exact quantity and price range), reminders, and calendar alerts. Tuesday to Friday at 8:47 AM it writes a short market brief. It posts in your chat only when something needs you: new money, a withdrawal coming up, a profile change, or real news on your stocks.";
+const RUNS = "Every Friday at 8 PM Claude does a full check, so the weekend is free to decide: is the plan on track, what to buy or sell next week (exact quantity and price range), reminders, and calendar alerts. Monday to Friday at 8:47 AM it writes a short market brief and keeps the plan current; Monday also catches anything new from the weekend. Accept or reject each call, with a reason, and the next run adapts. It posts in your chat only when something needs you: new money, a withdrawal coming up, a profile change, or real news on your stocks.";
 
 const NEW: Step[] = [
   { path: "/", title: "Welcome to Asha's desk", body: "Asha works at a financial firm. Every trade needs pre-clearance from her employer and must be held at least 60 days. Trade desk keeps her plan, her trades and those rules in one place, on her phone. This tour walks through each part; everything you tap is sample data." },

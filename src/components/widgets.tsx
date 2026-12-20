@@ -4,6 +4,7 @@ import { capitalInfo, cfg, lotInfo, openLots, plan, planBought, tradeInfo, type 
 import { diff, fd, fds, inr, pd, today } from "@/lib/format";
 import type { Advice, Brief, Lot, Trade } from "@/lib/types";
 import { useActions } from "./actions";
+import { Decide } from "./decide";
 import { CALL_TONE, cx, Empty, Section, Sources, SymBadge, symHue, Tag } from "./ui";
 
 const KIND_TONE: Record<string, string> = { "Sell-eligible": "ok", "Long-term": "brand", "Clearance ends": "hot", Results: "warn", "Ex-dividend": "warn", "Split/Bonus": "warn" };
@@ -58,12 +59,13 @@ export function EventRows({ list, max = 200 }: { list: UpcomingEvent[]; max?: nu
   })}</div>;
 }
 
-function Calls({ list }: { list?: Advice["actions"] }) {
+function Calls({ list, date }: { list?: Advice["actions"]; date: string }) {
   if (!list?.length) return null;
   return <><p className="eyebrow mt-5 mb-2">Calls</p><div className="grid gap-2">{list.map((x, i) => (
     <div key={i} className="flex items-start gap-3 rounded-2xl bg-panel p-3">
       <SymBadge sym={x.sym} size="size-9" />
-      <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><b>{x.sym}</b><Tag tone={CALL_TONE[x.call]}>{x.call}</Tag></div><p className="mt-0.5 text-sm text-mute">{x.reason}</p></div>
+      <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><b>{x.sym}</b><Tag tone={CALL_TONE[x.call]}>{x.call}</Tag></div><p className="mt-0.5 text-sm text-mute">{x.reason}</p>
+        {x.call !== "Hold" && <Decide src="call" sym={x.sym} call={x.call} recDate={x.since || date} />}</div>
     </div>))}</div></>;
 }
 
@@ -143,10 +145,10 @@ export function PlanSection() {
           <p className="mt-3 text-[15px]">{chk.outlook}</p>
           {!!chk.reminders?.length && <><p className="eyebrow mt-5 mb-2">To do</p><ul className="grid gap-2">{chk.reminders.map((r, i) => (
             <li key={i} className="flex gap-2.5 text-[15px]"><span className="mt-0.5 grid size-5 flex-none place-items-center rounded-full bg-brand text-[11px] font-bold text-onbrand">{i + 1}</span>{r}</li>))}</ul></>}
-          <Calls list={chk.actions} />
+          <Calls list={chk.actions} date={chk.date} />
           <Sources list={chk.sources} />
         </> : <p className="mt-2">No check yet.</p>}
-        <p className="mt-4 text-xs text-mute">Checked every Monday before the market opens. It only changes the plan when something material happens. Analysis, not a guarantee: you decide and pre-clear.</p>
+        <p className="mt-4 text-xs text-mute">Full check every Friday at 8 PM so you have the weekend to decide; weekday mornings keep it current and Monday catches anything new from the weekend. It only changes the plan when something material happens. Accept or reject each call: Claude reads your answers on the next run. Analysis, not a guarantee: you decide and pre-clear.</p>
       </section>
     </div>
   );
@@ -242,7 +244,7 @@ export function CapitalCard() {
       {c.waiting > 0.5 && (
         <div className="mt-4 flex animate-pop items-start gap-3 rounded-2xl border border-accent/40 bg-accentsoft px-4 py-3 text-sm">
           <span className="relative mt-1 flex size-2.5 flex-none"><span className="absolute inline-flex size-full animate-ping rounded-full bg-accent opacity-60" /><span className="relative inline-flex size-2.5 rounded-full bg-accent" /></span>
-          <p><b>{inr(c.waiting)} is waiting to be planned.</b> Claude adds it to the plan on the next weekday morning run (8:47 AM, or 8:37 AM on Mondays). The plan check will say what changed.</p>
+          <p><b>{inr(c.waiting)} is waiting to be planned.</b> Claude adds it to the plan on the next run (weekdays 8:47 AM, or Friday 8 PM). The plan check will say what changed.</p>
         </div>
       )}
       {c.gap < -0.5 && (
@@ -281,7 +283,7 @@ export function ReviewSection() {
     <section className="panel mb-7 md:mb-10">
       <p className="eyebrow mb-1">Weekly review by Claude</p>
       <h2 className="text-[22px] md:text-[26px]">Portfolio review</h2>
-      <p className="mt-2 text-[15px] text-mute">Every Monday before the market opens, Claude reviews each holding (hold, add, trim or exit, with the evidence) and suggests what else is worth owning for your profile. To get the first one:</p>
+      <p className="mt-2 text-[15px] text-mute">Every Friday at 8 PM, Claude reviews each holding (hold, add, trim or exit, with the evidence) and suggests what else is worth owning for your profile. To get the first one:</p>
       <ol className="mt-4 grid gap-2.5">
         {[["Fill in your investor profile", "Risk, horizon, sectors you like and avoid.", hasProfile, "/profile"],
           ["Get your holdings on the desk", "Holdings → Sync from Kite, or import your Console tradebook.", hasLots, "/holdings"]].map(([t, d, done, href], i) => (
@@ -304,7 +306,7 @@ export function ReviewSection() {
         </div>
         <p className="mt-3 text-[15px]">{a.outlook}</p>
         {a.summary?.topRisk && <p className="mt-3 rounded-2xl bg-panel px-3 py-2 text-sm"><b>Biggest risk:</b> {a.summary.topRisk}</p>}
-        <Calls list={a.actions?.filter((x) => x.call !== "Hold")} />
+        <Calls list={a.actions?.filter((x) => x.call !== "Hold")} date={a.date} />
         {(() => {
           const holds = (a.actions || []).filter((x) => x.call === "Hold");
           if (!holds.length && !a.rest) return null;
@@ -325,6 +327,7 @@ export function ReviewSection() {
               {x.entryLow && <span className="num text-sm">₹{x.entryLow}–{x.entryHigh}</span>}</div>
             <p className="mt-2 text-sm text-mute">{x.why}</p>
             {(x.target || x.horizon || x.size) && <p className="mt-1.5 text-xs text-mute">{[x.target && `Target ₹${x.target}`, x.horizon, x.size].filter(Boolean).join(" · ")}</p>}
+            <Decide src="newidea" sym={x.sym} call="Buy" recDate={x.since || a.date} />
           </div>))}</div> : <p className="mute mt-2">No new ideas this week.</p>}
         {!!a.themes?.length && <><p className="eyebrow mt-5 mb-2">Themes</p>{a.themes.map((t, i) => <p key={i} className="mb-1.5 text-sm"><b>{t.name}.</b> <span className="text-mute">{t.why}</span></p>)}</>}
         {!!a.reminders?.length && <><p className="eyebrow mt-5 mb-2">To do</p><ul className="grid gap-1.5">{a.reminders.map((r, i) => <li key={i} className="text-sm">• {r}</li>)}</ul></>}

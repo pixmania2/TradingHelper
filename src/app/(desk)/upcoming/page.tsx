@@ -10,6 +10,6 @@ export default function Upcoming() {
   const act = useActions();
   return <Section eyebrow="Also on your TradeDesk calendar" title="Upcoming" action={<button className="btn btn-pri" onClick={() => act.event()}>Add event</button>}>
     <div className="panel p-2 md:p-3"><EventRows list={events(items)} /></div>
-    <p className="mute mt-3">Unlock and long-term dates are worked out from your lots. Claude also puts them on your TradeDesk Google calendar every Monday.</p>
+    <p className="mute mt-3">Unlock and long-term dates are worked out from your lots. Claude also puts them on your TradeDesk Google calendar every Friday evening.</p>
   </Section>;
 }
