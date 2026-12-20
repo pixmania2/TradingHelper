@@ -25,7 +25,7 @@ const NEW: Step[] = [
   { path: "/ideas", title: "Ideas and research", find: /Ideas and watchlist/, body: "Ideas you want Claude to weigh. Attach a PDF or notes, even private research, and the next morning run checks it against public information and writes its take on the card. HAL shows a reviewed idea with a document; Tata Power is waiting for its first check.", tip: "Try “Attach PDF or notes” on an idea." },
   { path: "/upcoming", title: "Upcoming dates", find: /^Upcoming$/, body: "Unlock dates, the day each lot turns long-term for tax, results and dividends. The same alerts go to a Google Calendar so your phone reminds you." },
   { path: "/profile", title: "Investor profile", find: /Investor profile/, body: "Risk appetite, horizon, goal, sectors you like or avoid, emergency fund, and notes. When it changes, the next morning run re-tunes the plan to match." },
-  { path: "/profile", title: "Your rules", find: /^Your rules$/, body: "Pre-clearance on or off, minimum holding days, max per stock and your tax slab, on the same page as the profile. Family members can use the same app with their own login and their own rules." },
+  { path: "/profile", title: "Your rules", find: /^Your rules$/, body: "Pre-clearance on or off, minimum holding days, max per stock and your yearly compensation (it works out your tax regime and slab), on the same page as the profile. Family members can use the same app with their own login and their own rules." },
 ];
 const PRO: Step[] = [
   { path: "/", title: "Welcome to Ravi's desk", body: "Ravi has traded for years, with no employer rules. He doesn't need a starter plan; he wants to manage what he owns and find better places for new money. Same app, different settings." },

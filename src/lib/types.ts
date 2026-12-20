@@ -3,7 +3,9 @@ export type Stage = "Planned" | "Pre-cleared" | "Order entered" | "Executed" | "
 export type Side = "Buy" | "Sell" | "Apply IPO";
 
 export interface Base { id: string; type: string; upd?: number }
-export interface Settings extends Base { type: "settings"; holdDays: number; validDays: number; capital: number; maxPct: number; preclear?: boolean; experience?: string; onboarded?: boolean; taxSlab?: number }
+export interface Settings extends Base { type: "settings"; holdDays: number; validDays: number; capital: number; maxPct: number; preclear?: boolean; experience?: string; onboarded?: boolean;
+  /** Fallback when no compensation is given. */ taxSlab?: number;
+  /** Total yearly compensation and other income, before tax (₹). */ comp?: number; salaried?: boolean; regime?: "new" | "old"; /** Old regime only: 80C, HRA and so on. */ deductions?: number }
 export interface Lot extends Base { type: "lot"; sym: string; kind?: Kind; qty: number; orig?: number; price: number; date: string; dateApprox?: boolean; nifty?: number | null; tids?: string[]; ref?: string }
 export interface Sell extends Base { type: "sell"; sym: string; qty: number; price: number; date: string; buyPrice: number; buyDate: string; niftyBuy?: number | null; niftySell?: number | null; ref?: string; tids?: string[] }
 export interface Trade extends Base {

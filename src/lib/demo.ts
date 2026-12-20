@@ -54,7 +54,7 @@ const src = [{ title: "Sample source (demo)", url: "https://www.nseindia.com" }]
 /** Asha: new investor whose employer needs pre-clearance and a 60-day hold. */
 function seedNew(): Item[] {
   return withNifty([
-    { id: "settings", type: "settings", holdDays: 60, validDays: 1, capital: 60000, maxPct: 25, preclear: true, experience: "New", onboarded: true },
+    { id: "settings", type: "settings", holdDays: 60, validDays: 1, capital: 60000, maxPct: 25, preclear: true, experience: "New", onboarded: true, comp: 1100000, salaried: true, regime: "new" },
     { id: "prefs", type: "prefs", risk: "Balanced", horizon: "1 to 3 years", goal: "Grow wealth", instruments: ["Index ETFs", "Large-cap stocks", "Gold ETFs"], sectors: ["Banks and finance", "Telecom", "Defence", "Power and renewables"], avoid: ["Tobacco"], monthly: 5000, emergency: "Yes, fully", notes: "Saving for a car in about two years.", updated: d(-20) },
     { id: "plan", type: "plan", budget: 50000, created: d(-80), horizon: "12 to 24 months", prefsSeen: d(-20),
       vision: "A ₹50,000 starter portfolio held for 12 to 24 months: about 40% in a Nifty 50 ETF as the core and the rest in quality large caps from sectors you like. Every buy is held at least 60 days, and holding past 12 months means gains are taxed as long-term.",
@@ -110,7 +110,7 @@ function seedNew(): Item[] {
 function seedPro(): Item[] {
   const lots: [string, number, number][] = [["HDFCBANK", 400, 781], ["ICICIBANK", 60, 1210], ["POLYCAB", 20, 5100], ["TITAN", 25, 3130], ["BEL", 300, 324], ["DIVISLAB", 8, 4800], ["INFY", 40, 1450], ["NTPC", 150, 330], ["ASIANPAINT", 30, 3200], ["ZEEL", 300, 143], ["GOLDBEES", 300, 78], ["NIFTYBEES", 200, 245]];
   return [
-    { id: "settings", type: "settings", holdDays: 0, validDays: 1, capital: 1500000, maxPct: 15, preclear: false, experience: "Experienced", onboarded: true },
+    { id: "settings", type: "settings", holdDays: 0, validDays: 1, capital: 1500000, maxPct: 15, preclear: false, experience: "Experienced", onboarded: true, comp: 2800000, salaried: false, regime: "new" },
     { id: "prefs", type: "prefs", risk: "Growth", horizon: "3 to 5 years", goal: "Grow wealth", instruments: ["Large-cap stocks", "Mid and small caps", "Gold ETFs", "IPOs"], sectors: ["Banks and finance", "IT", "Defence", "Chemicals"], avoid: ["Real estate"], monthly: 20000, emergency: "Yes, fully", notes: "Prefer fewer, bigger positions.", updated: d(-6) },
     { id: "cap_base", type: "capital", date: d(-400), amount: 1500000, note: "Portfolio at start" },
     ...lots.map(([sym, qty, price], i) => ({ id: "pl" + i, type: "lot", sym, kind: "Stock", qty, orig: qty, price, date: d(-400), dateApprox: true, ref: "kite-holdings" })),
