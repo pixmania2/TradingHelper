@@ -35,9 +35,10 @@ export interface Prefs extends Base {
   type: "prefs"; risk?: string; horizon?: string; goal?: string; instruments?: string[]; sectors?: string[]; avoid?: string[];
   monthly?: number | null; emergency?: string; notes?: string; updated?: string;
 }
-export interface Call { sym: string; call: string; reason: string; locked?: boolean }
+/** `since`: the date Claude first made this call. Runs keep it while the same call stands, so an Accept/Reject answer stays attached. */
+export interface Call { sym: string; call: string; reason: string; locked?: boolean; since?: string }
 export interface Source { title?: string; url?: string }
-export interface NewIdea { sym: string; why: string; entryLow?: number; entryHigh?: number; target?: number; horizon?: string; size?: string }
+export interface NewIdea { sym: string; why: string; since?: string; entryLow?: number; entryHigh?: number; target?: number; horizon?: string; size?: string }
 export interface Advice extends Base {
   type: "advice"; date: string; ideas?: NewIdea[]; summary?: { value?: number; invested?: number; pnlPct?: number; topRisk?: string }; onTrack?: boolean | null; stance?: string; outlook?: string; actions?: Call[];
   reminders?: string[]; rest?: string; themes?: { name: string; why: string }[]; sources?: Source[];

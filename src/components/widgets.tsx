@@ -65,7 +65,7 @@ function Calls({ list, date }: { list?: Advice["actions"]; date: string }) {
     <div key={i} className="flex items-start gap-3 rounded-2xl bg-panel p-3">
       <SymBadge sym={x.sym} size="size-9" />
       <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><b>{x.sym}</b><Tag tone={CALL_TONE[x.call]}>{x.call}</Tag></div><p className="mt-0.5 text-sm text-mute">{x.reason}</p>
-        {x.call !== "Hold" && <Decide src="call" sym={x.sym} call={x.call} recDate={date} />}</div>
+        {x.call !== "Hold" && <Decide src="call" sym={x.sym} call={x.call} recDate={x.since || date} />}</div>
     </div>))}</div></>;
 }
 
@@ -327,7 +327,7 @@ export function ReviewSection() {
               {x.entryLow && <span className="num text-sm">₹{x.entryLow}–{x.entryHigh}</span>}</div>
             <p className="mt-2 text-sm text-mute">{x.why}</p>
             {(x.target || x.horizon || x.size) && <p className="mt-1.5 text-xs text-mute">{[x.target && `Target ₹${x.target}`, x.horizon, x.size].filter(Boolean).join(" · ")}</p>}
-            <Decide src="newidea" sym={x.sym} call="Buy" recDate={a.date} />
+            <Decide src="newidea" sym={x.sym} call="Buy" recDate={x.since || a.date} />
           </div>))}</div> : <p className="mute mt-2">No new ideas this week.</p>}
         {!!a.themes?.length && <><p className="eyebrow mt-5 mb-2">Themes</p>{a.themes.map((t, i) => <p key={i} className="mb-1.5 text-sm"><b>{t.name}.</b> <span className="text-mute">{t.why}</span></p>)}</>}
         {!!a.reminders?.length && <><p className="eyebrow mt-5 mb-2">To do</p><ul className="grid gap-1.5">{a.reminders.map((r, i) => <li key={i} className="text-sm">• {r}</li>)}</ul></>}
