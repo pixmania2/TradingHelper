@@ -4,6 +4,7 @@ export type Side = "Buy" | "Sell" | "Apply IPO";
 
 export interface Base { id: string; type: string; upd?: number }
 export interface Settings extends Base { type: "settings"; holdDays: number; validDays: number; capital: number; maxPct: number; preclear?: boolean; experience?: string; onboarded?: boolean;
+  /** Firm limit on trades per calendar quarter (0 or missing = no limit). One trade = same stock, same direction, same day. Mutual funds don't count. */ tradeCap?: number;
   /** Where holdings come from: Zerodha Kite sync (default) or an uploaded holdings statement (any other broker). */ broker?: "kite" | "statement";
   /** Fallback when no compensation is given. */ taxSlab?: number;
   /** Total yearly compensation and other income, before tax (₹). */ comp?: number; salaried?: boolean; regime?: "new" | "old"; /** Old regime only: 80C, HRA and so on. */ deductions?: number }

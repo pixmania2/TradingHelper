@@ -1,6 +1,6 @@
 "use client";
 import { useDesk } from "@/lib/store";
-import { all, cfg, needsPreclear, nextLabel, stagesFor, tradeInfo } from "@/lib/domain";
+import { all, cfg, needsPreclear, nextLabel, stagesFor, tradeCount, tradeInfo } from "@/lib/domain";
 import { fd, inr } from "@/lib/format";
 import type { Trade } from "@/lib/types";
 import { useActions } from "@/components/actions";
@@ -41,7 +41,18 @@ export default function Trades() {
       })}
     </div>
   );
+  const tc = tradeCount(items);
   return <>
+    {tc.cap > 0 && (
+      <div className={`panel mb-6 flex flex-wrap items-center gap-4 ${tc.left <= 5 ? "border-hot/40" : ""}`}>
+        <div className="min-w-[9rem] flex-1">
+          <p className="eyebrow mb-1">Trade limit · {tc.label}</p>
+          <p className="text-[15px]"><b className="num text-2xl">{tc.used}</b> <span className="text-mute">of {tc.cap} trades used · </span><b className={tc.left <= 5 ? "text-hot" : "text-ok"}>{tc.left} left</b><span className="text-mute"> · resets {fd(tc.next)}</span></p>
+          <p className="mute mt-1 text-xs">Same stock, same direction, same day is one trade. Mutual funds don&apos;t count.{tc.open ? ` ${tc.open} open in the pipeline will use more if executed on different days.` : ""}</p>
+        </div>
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-panel2 md:w-64"><i className={`block h-full rounded-full ${tc.left <= 5 ? "bg-hot" : "bg-brand"}`} style={{ width: `${Math.min(100, (tc.used / tc.cap) * 100)}%` }} /></div>
+      </div>
+    )}
     <Section eyebrow="Pipeline" title="Buying" action={<button className="btn btn-pri" onClick={() => act.trade()}>New trade</button>}>
       <p className="mute mb-4 max-w-3xl">{pre ? <>Move each trade along as you go: Planned, then Pre-cleared (on your office laptop), then Order entered in Kite, then Executed. Executed adds the lot to Holdings and starts the {cfg(items).holdDays}-day clock. Approval is same-day, so a trade still open after its clearance day is flagged.</> : <>Move each trade along as you go: Planned, then Order entered in Kite, then Executed. Executed adds the lot to Holdings{cfg(items).holdDays > 0 ? ` and starts the ${cfg(items).holdDays}-day clock` : ""}.</>}</p>
       {board(false)}

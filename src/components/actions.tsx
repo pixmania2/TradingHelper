@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useDesk } from "@/lib/store";
 import { useSheet } from "./sheet";
 import { FormSheet, InfoActions, type Values } from "./form";
-import { all, capitalInfo, cfg, eligibleQty, fifoSell, IDEA_STATUS, KINDS, lotInfo, needsPreclear, nextStage, planBought, plan, px, tradeInfo, type Items } from "@/lib/domain";
+import { all, capitalInfo, cfg, eligibleQty, fifoSell, IDEA_STATUS, KINDS, lotInfo, needsPreclear, nextStage, planBought, plan, px, tradeCount, tradeInfo, type Items } from "@/lib/domain";
 import { importCSV, type ImportResult } from "@/lib/csv";
 import { fd, SYM, today } from "@/lib/format";
 import type { Capital, DeskEvent, Doc, Idea, Item, Kind, Lot, Note, PlanItem, Side, Trade } from "@/lib/types";
@@ -54,6 +54,7 @@ export function useActions() {
         if (!e.ok && !e.lock) return `You hold no ${sym}.`;
         if (n(v.qty) && n(v.qty)! > e.ok) flash(`Only ${e.ok} ${sym} shares are past the lock today${e.next ? `; more unlock ${fd(e.next)}` : ""}.`);
       }
+      if (!o.id) { const tc = tradeCount(items); if (tc.cap && tc.left <= 0) flash(`Heads up: you've used all ${tc.cap} trades for ${tc.label}. Executing this would break the limit.`); else if (tc.cap && tc.left <= 5) flash(`${tc.left} trades left this quarter.`); }
       put({ ...o, ...v, id: o.id || "", type: "clr", sym, reqDate: o.reqDate || today() } as Trade);
     }} />);
   };

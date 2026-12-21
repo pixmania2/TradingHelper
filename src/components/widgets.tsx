@@ -1,6 +1,6 @@
 "use client";
 import { useDesk } from "@/lib/store";
-import { capitalInfo, cfg, lotInfo, openLots, plan, planBought, tradeInfo, type UpcomingEvent } from "@/lib/domain";
+import { capitalInfo, cfg, lotInfo, openLots, plan, planBought, tradeCount, tradeInfo, type UpcomingEvent } from "@/lib/domain";
 import { diff, fd, fds, inr, pd, today } from "@/lib/format";
 import type { Advice, Brief, Lot, Trade } from "@/lib/types";
 import { useActions } from "./actions";
@@ -83,7 +83,8 @@ export function PlanSection() {
       <section className="panel">
         <div className="flex flex-wrap items-end justify-between gap-2">
           <div><p className="eyebrow mb-1">Your plan · {P.horizon}</p><h2 className="text-[22px] md:text-[26px]">The plan</h2></div>
-          <span className="num text-lg">{inr(tot)} <span className="text-sm font-medium text-mute">of {inr(P.budget || 0)} planned</span></span>
+          <div className="text-right"><span className="num text-lg">{inr(tot)} <span className="text-sm font-medium text-mute">of {inr(P.budget || 0)} planned</span></span>
+            {(() => { const tc = tradeCount(items); return tc.cap ? <a href="/trades" className={`block text-xs font-semibold ${tc.left <= 5 ? "text-hot" : "text-mute"}`}>{tc.left} of {tc.cap} trades left · {tc.label}</a> : null; })()}</div>
         </div>
         <p className="mt-2 text-[15px] text-mute">{P.vision}</p>
         <div className="mt-4 flex h-3 gap-1 overflow-hidden rounded-full" aria-label="How the budget is split">

@@ -54,7 +54,7 @@ const src = [{ title: "Sample source (demo)", url: "https://www.nseindia.com" }]
 /** Asha: new investor whose employer needs pre-clearance and a 60-day hold. */
 function seedNew(): Item[] {
   return withNifty([
-    { id: "settings", type: "settings", holdDays: 60, validDays: 1, capital: 60000, maxPct: 25, preclear: true, experience: "New", onboarded: true, comp: 1100000, salaried: true, regime: "new" },
+    { id: "settings", type: "settings", holdDays: 60, validDays: 1, capital: 60000, maxPct: 25, tradeCap: 60, preclear: true, experience: "New", onboarded: true, comp: 1100000, salaried: true, regime: "new" },
     { id: "prefs", type: "prefs", risk: "Balanced", horizon: "1 to 3 years", goal: "Grow wealth", instruments: ["Index ETFs", "Large-cap stocks", "Gold ETFs"], sectors: ["Banks and finance", "Telecom", "Defence", "Power and renewables"], avoid: ["Tobacco"], monthly: 5000, emergency: "Yes, fully", notes: "Saving for a car in about two years.", updated: d(-20) },
     { id: "plan", type: "plan", budget: 50000, created: d(-80), horizon: "12 to 24 months", prefsSeen: d(-20),
       vision: "A ₹50,000 starter portfolio held for 12 to 24 months: about 40% in a Nifty 50 ETF as the core and the rest in quality large caps from sectors you like. Every buy is held at least 60 days, and holding past 12 months means gains are taxed as long-term.",

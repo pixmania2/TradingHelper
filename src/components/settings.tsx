@@ -23,7 +23,7 @@ export function Settings() {
         if (h == null || h < 0 || !vd || vd < 1) { setMsg("Holding days must be 0 or more, clearance days 1 or more."); return; }
         setMsg("");
         put({ ...(items.get("settings") || {}), id: "settings", type: "settings", holdDays: Math.round(h), validDays: Math.round(vd),
-          capital: capitalInfo(items).total, preclear: f.get("preclear") === "on", broker: f.get("broker") === "statement" ? "statement" : "kite", maxPct: num(f.get("max")) || 10,
+          capital: capitalInfo(items).total, preclear: f.get("preclear") === "on", broker: f.get("broker") === "statement" ? "statement" : "kite", maxPct: num(f.get("max")) || 10, tradeCap: Math.max(0, Math.round(num(f.get("cap")) || 0)),
           comp: tx.comp && tx.comp > 0 ? tx.comp : undefined, salaried: tx.salaried, regime: tx.regime, deductions: tx.regime === "old" ? tx.deductions ?? undefined : undefined } as Cfg);
         flash("Settings saved.");
       }}>
@@ -31,6 +31,7 @@ export function Settings() {
         <label className="mb-3 block text-[13px] font-semibold text-mute">Pre-clearance valid for (days, incl. approval day)<input className="mt-1 font-normal" name="valid" type="number" inputMode="numeric" defaultValue={c.validDays} /></label>
         <div className="mb-3 text-[13px] font-semibold text-mute">Capital for investing<div className="mt-1.5 flex items-center gap-2"><span className="num flex-1 rounded-xl bg-panel2 px-3 py-2.5 text-base text-ink">{inr(capitalInfo(items).total)}</span><button type="button" className="btn btn-sm" onClick={() => act.money()}>Add money</button></div></div>
         <label className="mb-3 block text-[13px] font-semibold text-mute">Max per stock (% of capital)<input className="mt-1 font-normal" name="max" type="number" inputMode="decimal" defaultValue={c.maxPct} /></label>
+        <label className="mb-3 block text-[13px] font-semibold text-mute">Max trades per quarter (0 for no limit)<input className="mt-1 font-normal" name="cap" type="number" inputMode="numeric" defaultValue={c.tradeCap || 0} /><span className="mt-1 block text-xs font-normal">Same stock, same direction, same day counts as one trade. Mutual funds don&apos;t count.</span></label>
         <label className="mb-3 block text-[13px] font-semibold text-mute">Holdings come from<select className="mt-1 font-normal" name="broker" defaultValue={c.broker || "kite"}><option value="kite">Zerodha Kite sync</option><option value="statement">Holdings statement upload (other brokers)</option></select></label>
         <TaxFields c={c} tx={tx} setTx={setTx} />
         <label className="col-span-full mb-3 flex items-start gap-3 rounded-2xl border border-line bg-panel2 px-3 py-2.5 text-sm font-medium"><input type="checkbox" name="preclear" defaultChecked={c.preclear !== false} /> My employer requires me to pre-clear trades (adds a Pre-cleared step to every trade)</label>

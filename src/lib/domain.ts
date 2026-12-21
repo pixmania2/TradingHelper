@@ -129,3 +129,23 @@ export function capitalInfo(items: Items) {
   const withdrawals = upcoming.map((e) => { run += e.amount; return { e, days: e.by ? diff(today(), e.by) : null, fromCash: Math.min(e.amount, Math.max(0, cash - (run - e.amount))), needsSelling: Math.max(0, run - Math.max(0, cash)) - Math.max(0, run - e.amount - Math.max(0, cash)) }; });
   return { entries, virtualBase, total, found, invested, realised, planned, waiting, cash, spare, budget, reserved, withdrawals, gap, zerodhaCash, zerodhaAt, actual, toFund };
 }
+
+/** Calendar quarter (Jan-Mar, Apr-Jun, ...) that holds a date: start and end, as YYYY-MM-DD. Same boundaries as Indian financial-year quarters. */
+export function quarterOf(date: string) {
+  const y = +date.slice(0, 4), q = Math.floor((+date.slice(5, 7) - 1) / 3);
+  const start = `${y}-${String(q * 3 + 1).padStart(2, "0")}-01`;
+  const end = addD(q === 3 ? `${y + 1}-01-01` : `${y}-${String(q * 3 + 4).padStart(2, "0")}-01`, -1);
+  return { start, end, next: addD(end, 1), label: `${["Jan–Mar", "Apr–Jun", "Jul–Sep", "Oct–Dec"][q]} ${y}` };
+}
+
+/** Trades counted against the firm's quarterly limit: one per stock, direction and day. Imported holdings with approximate dates don't count. */
+export function tradeCount(items: Items, on = today()) {
+  const c = cfg(items), q = quarterOf(on), keys = new Set<string>();
+  const add = (side: string, sym: string, date?: string | null) => { if (date && date >= q.start && date <= q.end) keys.add(`${side}|${sym}|${date}`); };
+  for (const l of all<Lot>(items, "lot")) if (!l.dateApprox) add("Buy", l.sym, l.date);
+  for (const x of all<Sell>(items, "sell")) add("Sell", x.sym, x.date);
+  for (const t of all<Trade>(items, "clr")) if (tradeInfo(t).st === "Executed") add(t.side === "Sell" ? "Sell" : "Buy", t.sym, t.execDate);
+  const open = all<Trade>(items, "clr").filter((t) => isOpen(tradeInfo(t).st)).length;
+  const cap = c.tradeCap && c.tradeCap > 0 ? c.tradeCap : 0;
+  return { cap, used: keys.size, left: cap ? Math.max(0, cap - keys.size) : Infinity, open, ...q };
+}
