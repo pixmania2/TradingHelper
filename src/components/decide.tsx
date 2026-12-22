@@ -1,15 +1,12 @@
 "use client";
 import { useDesk } from "@/lib/store";
 import { needsPreclear } from "@/lib/domain";
+import { decisionId } from "@/lib/scorecard";
 import { fd, today } from "@/lib/format";
 import type { Decision } from "@/lib/types";
 import { useSheet } from "./sheet";
 import { FormSheet } from "./form";
 import { Tag } from "./ui";
-
-/** One fixed id per recommendation, so a later run can find the answer. */
-export const decisionId = (src: Decision["src"], sym: string, call: string, recDate: string) =>
-  `dec_${src}_${sym}_${call}_${recDate}`.replace(/[^A-Za-z0-9_-]/g, "-");
 
 const REASONS = ["Price moved out of the range", "Pre-clearance denied", "Not enough cash", "I don't agree with the thesis", "Too risky for me",
   "I prefer a different stock", "Not now: timing", "Already own enough of it", "Other"];

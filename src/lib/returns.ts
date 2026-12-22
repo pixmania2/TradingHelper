@@ -15,7 +15,7 @@ export function pieces(items: Items): Piece[] {
 }
 
 /** Close on or before a date (carries the last close over holidays). */
-function closer(rows: [string, number][] | undefined) {
+export function closer(rows: [string, number][] | undefined) {
   const r = rows || [];
   return (d: string, fallback: number | null = null) => {
     let lo = 0, hi = r.length - 1, ans = -1;
