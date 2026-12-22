@@ -121,7 +121,7 @@ function StockSheet({ sym }: { sym: string }) {
         {r?.last?.text && <p><b>Last time{r.last.period ? `, ${r.last.period}` : ""}.</b> <span className="text-mute">{r.last.text}</span></p>}
         {!!r?.watchFor?.length && <p><b>Watch for.</b> <span className="text-mute">{r.watchFor.join("; ")}</span></p>}
       </div></>}
-    {c.evidence ? <EvidenceView e={c.evidence} /> : <div className="mt-5"><Empty icon="🔬">{c.asked ? "Claude writes this card in the next morning run." : "No research on this one yet. Ask for a card and Claude writes it in the next morning run."}</Empty></div>}
+    {c.evidence ? <EvidenceView e={c.evidence} /> : <div className="mt-5"><Empty icon="🔬">{c.asked ? "Claude writes this card on its next run." : "No research on this one yet. Ask for a card and Claude writes it on its next run."}</Empty></div>}
     {c.asOf && <p className="mt-4 text-xs text-mute">Checked {fd(c.asOf)}. Analysis, not a guarantee. You make the call.</p>}
     <div className="mt-4 flex flex-wrap gap-2">
       <button className={c.asked ? "btn" : "btn btn-pri"} onClick={() => put(ask(items, sym, { ask: !c.asked }))}>{c.asked ? "✓ Asked · undo" : c.evidence ? "Ask for a fresh check" : "Ask for a card"}</button>
@@ -162,12 +162,12 @@ export function ResearchCards() {
   const ready = shown.filter((c) => c.evidence), bare = shown.filter((c) => !c.evidence);
   const show = (sym: string) => open(sym, <StockSheet sym={sym} />);
   const follow = () => open("Follow a stock", <FormSheet
-    intro={<p className="mute mb-3">Claude writes a research card for it in the next morning run and keeps it up to date.</p>}
+    intro={<p className="mute mb-3">Claude writes a research card for it on its next run and keeps it up to date.</p>}
     fields={[{ k: "sym", label: "NSE symbol", ph: "e.g. TITAN", wide: true }]}
     onSave={(v) => {
       const sym = SYM(String(v.sym || ""));
       if (!/^[A-Z0-9&_-]{1,20}$/.test(sym)) return "Add an NSE symbol, such as TITAN.";
-      void put(ask(items, sym, { follow: true, ask: true })); setF("All"); setQ(""); flash(`${sym} added. Its card comes with the next morning run.`);
+      void put(ask(items, sym, { follow: true, ask: true })); setF("All"); setQ(""); flash(`${sym} added. Its card comes with the next run.`);
     }} />);
   return <Section eyebrow={`${list.length} stocks on your desk`} title="Research cards" action={<button className="btn btn-pri" onClick={follow}>Follow a stock</button>}>
     {list.length > 0 && <div className="mb-4 flex flex-wrap items-center gap-2">

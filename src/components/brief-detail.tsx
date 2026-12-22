@@ -15,6 +15,7 @@ export function BriefDetailSection() {
   const sectors = [...(d.sectors || [])].sort((a, z) => (z.pct ?? 0) - (a.pct ?? 0)), max = Math.max(1, ...sectors.map((s) => Math.abs(s.pct ?? 0)));
   const agenda = (d.agenda || []).filter((a) => a.date >= today()).sort((a, z) => a.date.localeCompare(z.date));
   const flows = d.flows && (d.flows.fii != null || d.flows.dii != null) ? d.flows : null;
+  if (!d.indices?.length && !sectors.length && !flows && !agenda.length) return null;
   return <Section eyebrow={fd(b.date)} title="Market in detail">
     <div className="grid gap-4 lg:grid-cols-2">
       {!!d.indices?.length && <div className="panel"><p className="eyebrow mb-3">Indices</p>
