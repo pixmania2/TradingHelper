@@ -2,6 +2,7 @@
 // touches the database, so the real sign-in and data rules stay untouched.
 import { addD, today } from "./format";
 import { demoBriefDetail, demoCards, demoIpos } from "./demo-research";
+import type { FactMap } from "./health";
 import type { KiteSync } from "./kite/types";
 import type { Item } from "./types";
 
@@ -50,6 +51,11 @@ function withNifty(items: Item[]): Item[] {
   for (const s of sells) { s.niftyBuy = at(s.buyDate); s.niftySell = at(s.date); }
   return items;
 }
+/** Past calls and answers for the scorecard: [source, symbol, call, days ago, reason, top of buy range, target]. */
+const calls = (list: [string, string, string, number, string, number?, number?][]) => list.map(([from, sym, call, ago, reason, entryHigh, target]) =>
+  ({ id: `call_${from}_${sym}_${call}_${d(ago)}`, type: "call", src: from, sym, call, since: d(ago), reason, entryHigh, entryLow: entryHigh && Math.round(entryHigh * 0.95), target }) as Item);
+const answers = (list: [string, string, number, string, string?][]) => list.map(([sym, call, ago, status, reason]) =>
+  ({ id: `dec_call_${sym}_${call}_${d(ago)}`, type: "decision", src: "call", sym, call, recDate: d(ago), status, reason, date: d(ago), seen: d(ago + 1) }) as Item);
 const src = [{ title: "Sample source (demo)", url: "https://www.nseindia.com" }];
 
 /** Asha: new investor whose employer needs pre-clearance and a 60-day hold. */
@@ -81,6 +87,18 @@ function seedNew(): Item[] {
     { id: "c1", type: "clr", sym: "BEL", side: "Buy", kind: "Stock", status: "Planned", qty: 12, price: 430, reqDate: t(), note: "From plan: entry ₹410–435" },
     { id: "c2", type: "clr", sym: "NTPC", side: "Buy", kind: "Stock", status: "Pre-cleared", qty: 12, price: 320, reqDate: t(), apprDate: t(), note: "Approved on the office laptop this morning" },
     { id: "c3", type: "clr", sym: "NIFTYBEES", side: "Buy", kind: "Stock", status: "Executed", qty: 68, price: 289.4, reqDate: d(-78), apprDate: d(-78), orderDate: d(-78), execDate: d(-78) },
+    // Calls from earlier reviews, for the scorecard.
+    ...calls([
+      ["plan", "NIFTYBEES", "Buy", -78, "Core: the 50 largest companies for 0.04% a year."],
+      ["call", "TCS", "Buy", -72, "Large IT at a fair price; steady dividends.", 3050, 3500],
+      ["call", "ITC", "Trim", -66, "Tobacco is on your avoid list."],
+      ["call", "ICICIBANK", "Buy", -58, "Best-run large private bank; a sector you like.", 1700, 1900],
+      ["call", "SUNPHARMA", "Buy", -49, "Pharma leader with a growing US business.", 1900, 2050],
+      ["call", "HDFCBANK", "Buy", -41, "Largest private bank at a fair price; banks are a sector you like.", 890, 1000],
+      ["call", "BHARTIARTL", "Buy", -12, "Telecom leader; profits rising with tariffs and data use.", 2080, 2300],
+      ["call", "LT", "Wait", -9, "Good order book, but only worth buying on a dip.", 3300, 4300],
+    ]),
+    ...answers([["TCS", "Buy", -72, "rejected", "I prefer a different stock"], ["ICICIBANK", "Buy", -58, "accepted"], ["SUNPHARMA", "Buy", -49, "rejected", "I don't agree with the thesis"]]),
     { id: "i1", type: "idea", sym: "HAL", theme: "Defence", status: "Watching", thesis: "Aircraft and helicopters; complements BEL. My cousin's supplier note says engine deliveries pick up next year.", entry: 5200, target: 6300, stop: 4800, created: d(-9), trigger: "Buy if it dips near ₹5,200", c1: true,
       review: { date: d(-2), verdict: "Watch", notes: "The supplier note's delivery timeline matches HAL's own guidance, so the thesis holds. At ₹5,510 it is above your ₹5,200 entry and one share is about 9% of your capital; wait for a dip or fund it from the next top-up.", docs: ["HAL supplier note.pdf"], sources: src } },
     { id: "doc1", type: "doc", ideaId: "i1", name: "HAL supplier note.pdf", size: 184000, pages: 3, added: d(-3), text: "--- Page 1 ---\nSample document (demo). Engine deliveries to the airframe line are planned to rise from 12 to 20 a year from next April...\n\n--- Page 2 ---\nOrder book visibility: about four years of revenue..." },
@@ -90,7 +108,7 @@ function seedNew(): Item[] {
     { id: "e1", type: "event", date: d(9), sym: "HDFCBANK", kind: "Results", note: "Quarterly results" },
     { id: "e2", type: "event", date: d(22), sym: "BHARTIARTL", kind: "Ex-dividend" },
     { id: "n1", type: "note", date: d(-2), text: "Bank stocks fell on inflation news. Plan says hold; nothing to do." },
-    ...px([["NIFTYBEES", 295.8], ["HDFCBANK", 874.2], ["BHARTIARTL", 2021.2], ["BEL", 426.9], ["NTPC", 319], ["HAL", 5509.5], ["GOLDBEES", 103.4], ["ITBEES", 41.9]]),
+    ...px([["NIFTYBEES", 295.8], ["HDFCBANK", 874.2], ["BHARTIARTL", 2021.2], ["BEL", 426.9], ["NTPC", 319], ["HAL", 5509.5], ["GOLDBEES", 103.4], ["ITBEES", 41.9], ["TCS", 3120], ["ITC", 402], ["ICICIBANK", 1644.7], ["SUNPHARMA", 1795], ["LT", 3890]]),
     { id: "advice_latest", type: "advice", date: d(-2), onTrack: true, stance: "On track",
       outlook: "Three of five positions are bought and the core is in place. BEL and NTPC are inside their entry ranges, so this week is a good time to finish the plan. A ₹10,000 bonus arrived yesterday. After setting aside ₹8,000 for the car, ₹2,000 is new money that the next morning run adds to the plan.",
       actions: [
@@ -116,10 +134,24 @@ function seedPro(): Item[] {
     { id: "prefs", type: "prefs", risk: "Growth", horizon: "3 to 5 years", goal: "Grow wealth", instruments: ["Large-cap stocks", "Mid and small caps", "Gold ETFs", "IPOs"], sectors: ["Banks and finance", "IT", "Defence", "Chemicals"], avoid: ["Real estate"], monthly: 20000, emergency: "Yes, fully", notes: "Prefer fewer, bigger positions.", updated: d(-6) },
     { id: "cap_base", type: "capital", date: d(-400), amount: 1500000, note: "Portfolio at start" },
     ...lots.map(([sym, qty, price], i) => ({ id: "pl" + i, type: "lot", sym, kind: "Stock", qty, orig: qty, price, date: d(-400), dateApprox: true, ref: "kite-holdings" })),
+    // Calls from earlier reviews, for the scorecard.
+    ...calls([
+      ["call", "WIPRO", "Exit", -118, "Growth has stalled and better IT names are available."],
+      ["call", "POLYCAB", "Add", -110, "Market leader in cables with steady margins.", 7600, 8400],
+      ["newidea", "CDSL", "Buy", -96, "Earns from every new demat account.", 1500, 1700],
+      ["call", "TATASTEEL", "Trim", -88, "Steel prices are rolling over."],
+      ["newidea", "COFORGE", "Buy", -75, "Mid-size IT with strong deal wins.", 1950, 2200],
+      ["review", "PAYTM", "Avoid", -61, "Still losing money, and the rules keep changing."],
+      ["call", "DIVISLAB", "Add", -47, "Custom manufacturing orders are building.", 13400, 14500],
+      ["call", "ASIANPAINT", "Exit", -40, "New competitors are cutting into margins."],
+      ["call", "ZEEL", "Exit", -33, "No clear recovery in ad revenue."],
+      ["call", "HDFCBANK", "Trim", -16, "Over your 15% limit."],
+    ]),
+    ...answers([["WIPRO", "Exit", -118, "accepted"], ["POLYCAB", "Add", -110, "rejected", "Already own enough of it"], ["TATASTEEL", "Trim", -88, "accepted"], ["DIVISLAB", "Add", -47, "accepted"], ["ASIANPAINT", "Exit", -40, "rejected", "Not now: timing"]]),
     { id: "ri1", type: "idea", sym: "PERSISTENT", theme: "IT", status: "Watching", thesis: "Mid-size IT with the best deal wins; a client contact says two large renewals are signed.", entry: 5600, target: 6800, stop: 5000, created: d(-4), ask: true },
     { id: "rdoc1", type: "doc", ideaId: "ri1", name: "Channel check notes.txt", size: 6200, added: d(-4), text: "Sample notes (demo). Two renewals signed in November, both multi-year..." },
     { id: "c1", type: "clr", sym: "SRF", side: "Buy", kind: "Stock", status: "Planned", qty: 20, price: 2650, reqDate: t(), note: "From review idea" },
-    ...px([["HDFCBANK", 871.8], ["ICICIBANK", 1644.7], ["POLYCAB", 7474], ["TITAN", 4778], ["BEL", 426.9], ["DIVISLAB", 12929], ["INFY", 1126.9], ["NTPC", 317.5], ["ASIANPAINT", 2618], ["ZEEL", 67.3], ["GOLDBEES", 103.4], ["NIFTYBEES", 293.9], ["SRF", 2647]]),
+    ...px([["HDFCBANK", 871.8], ["ICICIBANK", 1644.7], ["POLYCAB", 7474], ["TITAN", 4778], ["BEL", 426.9], ["DIVISLAB", 12929], ["INFY", 1126.9], ["NTPC", 317.5], ["ASIANPAINT", 2618], ["ZEEL", 67.3], ["GOLDBEES", 103.4], ["NIFTYBEES", 293.9], ["SRF", 2647], ["WIPRO", 241], ["CDSL", 1406.9], ["TATASTEEL", 168], ["COFORGE", 1840], ["PAYTM", 1240], ["HAL", 5509.5], ["PERSISTENT", 6180]]),
     { id: "re1", type: "event", date: d(9), sym: "HDFCBANK", kind: "Results", note: "Quarterly results" },
     { id: "advice_latest", type: "advice", date: d(-2), onTrack: false, stance: "Needs attention",
       summary: { topRisk: "HDFC Bank is about 28% of the portfolio; one weak bank quarter hits everything." },
@@ -187,4 +219,10 @@ export function demoHistory(items: Item[], from: string): Record<string, [string
     out[sym] = days.map((d, k) => [d, vals[k]]);
   }
   return out;
+}
+
+/** Made-up market sensitivity for the demo's health check. Sectors come from the built-in list. */
+export function demoFacts(syms: string[]): FactMap {
+  const beta: Record<string, number> = { HDFCBANK: 1.05, ICICIBANK: 1.1, POLYCAB: 1.3, TITAN: 0.95, BEL: 1.35, DIVISLAB: 0.8, INFY: 0.9, NTPC: 0.95, ASIANPAINT: 0.75, ZEEL: 1.4, GOLDBEES: 0, BHARTIARTL: 0.8, CDSL: 1.5 };
+  return Object.fromEntries(syms.map((s) => [s, { sector: null, beta: beta[s] ?? 1 }]));
 }

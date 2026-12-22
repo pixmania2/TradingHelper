@@ -7,15 +7,16 @@ import { useDesk } from "@/lib/store";
 import { kpis } from "@/lib/domain";
 import { fds, pct } from "@/lib/format";
 import { useActions } from "./actions";
+import { useKeepCalls } from "./scorecard";
 import { CountUp } from "./countup";
 import { ThemeToggle } from "./theme";
 import { cx } from "./ui";
 
-const DESK = [["/", "Overview"], ["/holdings", "Holdings"], ["/returns", "Returns"], ["/trades", "Trades"], ["/ideas", "Ideas"], ["/research", "Research"], ["/market", "Market"], ["/upcoming", "Upcoming"], ["/profile", "Profile and settings"]] as const;
+const DESK = [["/", "Overview"], ["/holdings", "Holdings"], ["/returns", "Returns"], ["/scorecard", "Scorecard"], ["/trades", "Trades"], ["/ideas", "Ideas"], ["/research", "Research"], ["/market", "Market"], ["/upcoming", "Upcoming"], ["/profile", "Profile and settings"]] as const;
 const MOBILE = [["/", "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"], ["/holdings", "Holdings", "M4 20V10M10 20V4M16 20v-7M22 20H2"],
   ["/returns", "Returns", "M3 17l6-6 4 4 8-8M15 7h6v6"], ["/trades", "Trades", "M4 7h13l-3-3M20 17H7l3 3"],
   ["/more", "More", "M5 12h.01M12 12h.01M19 12h.01"]] as const;
-const MORE = ["/more", "/ideas", "/research", "/market", "/upcoming", "/profile"];
+const MORE = ["/more", "/scorecard", "/ideas", "/research", "/market", "/upcoming", "/profile"];
 
 export function Logo({ className = "size-9" }: { className?: string }) {
   return (
@@ -35,6 +36,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const desk = useDesk();
   const act = useActions();
+  useKeepCalls();
   const k = kpis(desk.items);
   // The prebuilt page doesn't know the visitor's clock. Showing date and greeting only once the desk has loaded
   // keeps the first render identical to it; a mismatch makes React redo the page and drop the dark theme.
@@ -48,7 +50,7 @@ export function Shell({ children }: { children: ReactNode }) {
     ...(k.holdDays > 0 ? [{ v: k.next ? `${k.next.i.left}d` : "–", l: k.next ? `${k.next.l.sym} unlocks ${fds(k.next.i.el)}` : "next unlock" }] : []),
     { v: ret != null ? pct(ret) : "–", l: k.inv ? `on ₹${Math.round(k.inv).toLocaleString("en-IN")}${k.miss ? ` · ${k.miss} unpriced` : ""}` : "return", tone: ret == null ? "" : ret >= 0 ? "text-[#86efac]" : "text-[#fda4af]" },
   ];
-  const on = (href: string) => href === "/" ? path === "/" : path.startsWith(href);
+  const on = (href: string) => href === "/" ? path === "/" : path.startsWith(href) || (href === "/holdings" && path.startsWith("/health"));
   return (
     <div className="min-h-dvh pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-0">
       <DemoBar />

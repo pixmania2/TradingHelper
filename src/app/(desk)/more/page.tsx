@@ -1,6 +1,6 @@
 import Link from "next/link";
 
-const LINKS = [["/ideas", "Ideas", "Your ideas and research for Claude to check", "💡", "#ec4899"], ["/research", "Research and IPOs", "A card for every stock you follow, and the IPO calendar", "🔬", "#10b981"], ["/market", "Market", "Brief, notes and news sources", "🌐", "#f59e0b"], ["/upcoming", "Upcoming", "Unlock dates, results, dividends", "📅", "#6366f1"],
+const LINKS = [["/scorecard", "Scorecard", "How Claude's calls did against the Nifty", "🎯", "#10b981"], ["/ideas", "Ideas", "Your ideas and research for Claude to check", "💡", "#ec4899"], ["/research", "Research and IPOs", "A card for every stock you follow, and the IPO calendar", "🔬", "#0ea5e9"], ["/market", "Market", "Brief, notes and news sources", "🌐", "#f59e0b"], ["/upcoming", "Upcoming", "Unlock dates, results, dividends", "📅", "#6366f1"],
   ["/profile", "Profile and settings", "Risk, goals, sectors, your rules, theme, backup", "🧭", "#8b5cf6"]];
 export default function More() {
   return <section>

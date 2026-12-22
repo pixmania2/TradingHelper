@@ -1,12 +1,12 @@
 "use client";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useDesk } from "@/lib/store";
 import { cfg } from "@/lib/domain";
 import { fd, inr, pct, today } from "@/lib/format";
-import { NIFTY, performance, pieces, type Series } from "@/lib/returns";
+import { NIFTY, performance, pieces } from "@/lib/returns";
 import { fyList, fyOf, incomeTax, lotTaxes, marginalRate, RATES, realised, REGIMES, taxCsv, taxFor, taxProfile } from "@/lib/tax";
-import { demoHistory } from "@/lib/demo";
+import { useHistory } from "@/lib/history";
 import { PerfChart } from "@/components/chart";
 import { cx, Empty, Section, SymBadge, Tag } from "@/components/ui";
 
@@ -19,27 +19,6 @@ const Tile = ({ label, value, sub, tone }: { label: string; value: string; sub?:
 );
 const tone = (v: number | null | undefined) => (v == null ? "" : v >= 0 ? "ok" : "hot");
 const signed = (v: number) => (v >= 0 ? "+" : "−") + inr(Math.abs(v));
-
-function useHistory(syms: string[], from: string | null) {
-  const { demo, items } = useDesk();
-  const [state, setState] = useState<{ series: Series | null; missing: string[]; err: string; loading: boolean }>({ series: null, missing: [], err: "", loading: true });
-  const key = `${syms.join(",")}|${from}|${today()}`;
-  useEffect(() => {
-    if (!from) { setState({ series: null, missing: [], err: "", loading: false }); return; }
-    if (demo) { setState({ series: demoHistory([...items.values()], from), missing: [], err: "", loading: false }); return; }
-    const cacheKey = "td-hist:" + key;
-    try { const c = sessionStorage.getItem(cacheKey); if (c) { const j = JSON.parse(c); setState({ series: j.series, missing: j.missing, err: "", loading: false }); return; } } catch {}
-    let live = true;
-    setState((s) => ({ ...s, loading: true, err: "" }));
-    fetch(`/api/market/history?syms=${encodeURIComponent(syms.join(","))}&from=${from}`)
-      .then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.error || "Could not load prices."); return j; })
-      .then((j) => { if (!live) return; try { sessionStorage.setItem(cacheKey, JSON.stringify(j)); } catch {} setState({ series: j.series, missing: j.missing || [], err: "", loading: false }); })
-      .catch((e) => live && setState({ series: null, missing: [], err: String(e.message || e), loading: false }));
-    return () => { live = false; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, demo]);
-  return state;
-}
 
 export default function Returns() {
   const { items, demo } = useDesk();

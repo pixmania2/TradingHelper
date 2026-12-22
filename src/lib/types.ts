@@ -38,7 +38,7 @@ export interface Prefs extends Base {
   monthly?: number | null; emergency?: string; notes?: string; updated?: string;
 }
 /** `since`: the date Claude first made this call. Runs keep it while the same call stands, so an Accept/Reject answer stays attached. */
-export interface Call { sym: string; call: string; reason: string; locked?: boolean; since?: string; evidence?: Evidence }
+export interface Call { sym: string; call: string; reason: string; locked?: boolean; since?: string; price?: string; entryLow?: number; entryHigh?: number; target?: number; evidence?: Evidence }
 export interface Source { title?: string; url?: string }
 export interface NewIdea { sym: string; why: string; since?: string; entryLow?: number; entryHigh?: number; target?: number; horizon?: string; size?: string; evidence?: Evidence }
 export interface Advice extends Base {
@@ -82,4 +82,9 @@ export interface Decision extends Base {
   status: "accepted" | "rejected"; reason?: string; detail?: string; date: string;
   /** Written by Claude's run once it has taken the answer into account. */ seen?: string; reply?: string;
 }
-export type Item = Decision | Prefs | Capital | Settings | Lot | Sell | Trade | Idea | Doc | DeskEvent | Note | Price | Plan | Advice | Brief | Research | Ipos;
+/** A call as it was first made. Kept because each run overwrites the latest review; the scorecard is worked out from these. */
+export interface CallRec extends Base {
+  type: "call"; src: "call" | "newidea" | "review" | "plan"; sym: string; call: string; since: string;
+  reason?: string; entryLow?: number; entryHigh?: number; target?: number;
+}
+export type Item = CallRec | Decision | Prefs | Capital | Settings | Lot | Sell | Trade | Idea | Doc | DeskEvent | Note | Price | Plan | Advice | Brief | Research | Ipos;
