@@ -45,7 +45,7 @@ export function Shell({ children }: { children: ReactNode }) {
     ...(k.holdDays > 0 ? [{ v: k.next ? `${k.next.i.left}d` : "–", l: k.next ? `${k.next.l.sym} unlocks ${fds(k.next.i.el)}` : "next unlock" }] : []),
     { v: ret != null ? pct(ret) : "–", l: k.inv ? `on ₹${Math.round(k.inv).toLocaleString("en-IN")}${k.miss ? ` · ${k.miss} unpriced` : ""}` : "return", tone: ret == null ? "" : ret >= 0 ? "text-[#86efac]" : "text-[#fda4af]" },
   ];
-  const on = (href: string) => href === "/" ? path === "/" : path.startsWith(href);
+  const on = (href: string) => href === "/" ? path === "/" : path.startsWith(href) || (href === "/holdings" && path.startsWith("/health"));
   return (
     <div className="min-h-dvh pb-[calc(96px+env(safe-area-inset-bottom))] md:pb-0">
       <DemoBar />

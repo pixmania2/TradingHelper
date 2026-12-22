@@ -57,6 +57,7 @@ Each user picks their situation in a short first-login onboarding. The rules are
 | **Capital** | Add money or plan a withdrawal with a target date. The next morning's plan folds new money in, or shrinks to free cash by the date, picking sells that are past the lock with the least tax. With Kite linked, shows *actual* capital = invested + idle cash in the broker, and nudges you to fund the gap |
 | **Trades** | A board for buys and sells that moves each trade through its stages. Executed buys create lots; executed sells close lots FIFO and are blocked while locked. Trades left open past their same-day clearance are flagged |
 | **Holdings** | A dashboard: current value, invested, overall and today's P&L, booked P&L, what is free to sell, and an allocation bar. Each stock shows when it was bought, its P&L, weight and today's move. Every buy is its own lot with its unlock date and short-to-long-term tax date. Record buys by hand, import a broker tradebook CSV, or sync from Kite. Closed trades are compared with the Nifty over the same period |
+| **Health check** | Opens from Holdings. Stocks above your limit, sector weights against the Nifty 50 (index funds are split into what they hold), companies you own twice, and an estimate of what a 10% to 60% market fall would cost, including how much is locked |
 | **Ideas** | Your own ideas with thesis, entry, target and stop. Attach a PDF or notes as evidence (even private research): the text is read on the device and saved privately with the idea, and the next morning run checks it against public information and writes its verdict on the card |
 | **Returns** | Your portfolio against the *same money put in the Nifty 50 on the same days*, as a chart and as yearly XIRR for both, from daily closing prices |
 | **Tax** | For every lot: short or long term, the estimated tax if sold today, and what waiting until it turns long-term would save. Losses are set off the way the law allows, the ₹1.25 lakh long-term allowance is tracked, and each financial year exports to CSV for the ITR |
@@ -246,7 +247,7 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 │   │   ├── (desk)/            # signed-in screens: home, holdings, returns, trades,
 │   │   │                      # ideas, market, upcoming, profile and settings, more
 │   │   ├── api/kite/          # read-only Kite Connect: login, callback, sync, logout
-│   │   ├── api/market/        # daily closing prices for the Returns page
+│   │   ├── api/market/        # closing prices for Returns, sectors and betas for the health check
 │   │   ├── demo/              # public demo entry with practice 2FA
 │   │   ├── login/  mfa/       # password sign-in, then TOTP enrol / verify
 │   │   ├── layout.tsx  globals.css  icon.svg
@@ -254,6 +255,8 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 │   ├── lib/
 │   │   ├── domain.ts          # rules: locks, FIFO, capital, stages (pure functions)
 │   │   ├── returns.ts         # portfolio vs Nifty 50 and XIRR
+│   │   ├── health.ts          # sector weights, concentration, overlap, market-fall test
+│   │   ├── sectors.ts         # NSE sector map and Nifty 50 weights (dated)
 │   │   ├── tax.ts             # STCG / LTCG estimates and the ITR export
 │   │   ├── extract.ts         # reads text from attached PDFs in the browser
 │   │   ├── store.tsx          # data provider: Supabase + realtime, demo mode

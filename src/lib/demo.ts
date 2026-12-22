@@ -1,6 +1,7 @@
 // Demo mode: a sample desk that lives only in this browser tab. Nothing here
 // touches the database, so the real sign-in and data rules stay untouched.
 import { addD, today } from "./format";
+import type { FactMap } from "./health";
 import type { KiteSync } from "./kite/types";
 import type { Item } from "./types";
 
@@ -184,4 +185,10 @@ export function demoHistory(items: Item[], from: string): Record<string, [string
     out[sym] = days.map((d, k) => [d, vals[k]]);
   }
   return out;
+}
+
+/** Made-up market sensitivity for the demo's health check. Sectors come from the built-in list. */
+export function demoFacts(syms: string[]): FactMap {
+  const beta: Record<string, number> = { HDFCBANK: 1.05, ICICIBANK: 1.1, POLYCAB: 1.3, TITAN: 0.95, BEL: 1.35, DIVISLAB: 0.8, INFY: 0.9, NTPC: 0.95, ASIANPAINT: 0.75, ZEEL: 1.4, GOLDBEES: 0, BHARTIARTL: 0.8, CDSL: 1.5 };
+  return Object.fromEntries(syms.map((s) => [s, { sector: null, beta: beta[s] ?? 1 }]));
 }
