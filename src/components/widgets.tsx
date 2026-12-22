@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useDesk } from "@/lib/store";
 import { capitalInfo, cfg, lotInfo, openLots, plan, planBought, tradeCount, tradeInfo, type UpcomingEvent } from "@/lib/domain";
 import { diff, fd, fds, inr, pd, today } from "@/lib/format";
@@ -58,6 +59,8 @@ export function EventRows({ list, max = 200 }: { list: UpcomingEvent[]; max?: nu
     );
   })}</div>;
 }
+
+const ScoreLink = () => <Link href="/scorecard" className="mt-4 inline-block text-sm font-semibold text-brand">How past calls turned out →</Link>;
 
 function Calls({ list, date }: { list?: Advice["actions"]; date: string }) {
   if (!list?.length) return null;
@@ -149,6 +152,7 @@ export function PlanSection() {
           <Calls list={chk.actions} date={chk.date} />
           <Sources list={chk.sources} />
         </> : <p className="mt-2">No check yet.</p>}
+        {chk && <ScoreLink />}
         <p className="mt-4 text-xs text-mute">Full check every Friday at 8 PM so you have the weekend to decide; weekday mornings keep it current and Monday catches anything new from the weekend. It only changes the plan when something material happens. Accept or reject each call: Claude reads your answers on the next run. Analysis, not a guarantee: you decide and pre-clear.</p>
       </section>
     </div>
@@ -317,6 +321,7 @@ export function ReviewSection() {
               <div className="mt-2 grid gap-1.5">{holds.map((x, i) => <p key={i} className="text-[13px]"><b>{x.sym}</b> <span className="text-mute">{x.reason}</span></p>)}</div></details>}
           </div>;
         })()}
+        <ScoreLink />
         <Sources list={a.sources} />
       </section>
       <section className="panel self-start">

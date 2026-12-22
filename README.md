@@ -59,6 +59,7 @@ Each user picks their situation in a short first-login onboarding. The rules are
 | **Holdings** | A dashboard: current value, invested, overall and today's P&L, booked P&L, what is free to sell, and an allocation bar. Each stock shows when it was bought, its P&L, weight and today's move. Every buy is its own lot with its unlock date and short-to-long-term tax date. Record buys by hand, import a broker tradebook CSV, or sync from Kite. Closed trades are compared with the Nifty over the same period |
 | **Ideas** | Your own ideas with thesis, entry, target and stop. Attach a PDF or notes as evidence (even private research): the text is read on the device and saved privately with the idea, and the next morning run checks it against public information and writes its verdict on the card |
 | **Returns** | Your portfolio against the *same money put in the Nifty 50 on the same days*, as a chart and as yearly XIRR for both, from daily closing prices |
+| **Scorecard** | How each of Claude's calls did against the Nifty 50 over the same days, including the ones you rejected. Buys count from the first close inside their range, repeats count once, and nothing is judged before 30 days |
 | **Tax** | For every lot: short or long term, the estimated tax if sold today, and what waiting until it turns long-term would save. Losses are set off the way the law allows, the ₹1.25 lakh long-term allowance is tracked, and each financial year exports to CSV for the ITR |
 | **Upcoming** | Automatic unlock and long-term-tax dates, plus results, dividends and splits |
 | **Market** | The morning market brief, your own journal notes, and links to the usual research sites |
@@ -173,6 +174,8 @@ One JSON document per item keeps the schema tiny and lets the app and the mornin
 | `px` | Last known price for a symbol |
 | `event` | A dated item: unlock, tax date, results, dividend |
 | `note` | Journal entry |
+| `call` | A copy of each call as it was first made, for the scorecard (the runs overwrite the latest review) |
+| `decision` | An accept or reject answer to a call, with the reason |
 | `advice` / `brief` | The latest plan check or portfolio review, and the latest daily brief, written by the morning runs |
 
 The business rules (lock dates, FIFO matching, what is free to sell, capital maths, pipeline stages) live in one pure module, [`src/lib/domain.ts`](src/lib/domain.ts), so the screens stay thin.
@@ -243,7 +246,7 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 .
 ├── src/
 │   ├── app/
-│   │   ├── (desk)/            # signed-in screens: home, holdings, returns, trades,
+│   │   ├── (desk)/            # signed-in screens: home, holdings, returns, scorecard, trades,
 │   │   │                      # ideas, market, upcoming, profile and settings, more
 │   │   ├── api/kite/          # read-only Kite Connect: login, callback, sync, logout
 │   │   ├── api/market/        # daily closing prices for the Returns page
@@ -254,6 +257,7 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 │   ├── lib/
 │   │   ├── domain.ts          # rules: locks, FIFO, capital, stages (pure functions)
 │   │   ├── returns.ts         # portfolio vs Nifty 50 and XIRR
+│   │   ├── scorecard.ts       # keeps each call and scores it against the Nifty 50
 │   │   ├── tax.ts             # STCG / LTCG estimates and the ITR export
 │   │   ├── extract.ts         # reads text from attached PDFs in the browser
 │   │   ├── store.tsx          # data provider: Supabase + realtime, demo mode
