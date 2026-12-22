@@ -58,10 +58,12 @@ Each user picks their situation in a short first-login onboarding. The rules are
 | **Trades** | A board for buys and sells that moves each trade through its stages. Executed buys create lots; executed sells close lots FIFO and are blocked while locked. Trades left open past their same-day clearance are flagged |
 | **Holdings** | A dashboard: current value, invested, overall and today's P&L, booked P&L, what is free to sell, and an allocation bar. Each stock shows when it was bought, its P&L, weight and today's move. Every buy is its own lot with its unlock date and short-to-long-term tax date. Record buys by hand, import a broker tradebook CSV, or sync from Kite. Closed trades are compared with the Nifty over the same period |
 | **Ideas** | Your own ideas with thesis, entry, target and stop. Attach a PDF or notes as evidence (even private research): the text is read on the device and saved privately with the idea, and the next morning run checks it against public information and writes its verdict on the card |
+| **Research cards** | One card for every stock you hold, plan, have an idea on or follow: quality, growth, valuation and market-view scores, key numbers, analyst view, risks, how the levels were set, a one-year price chart and the next results date. Ask for a new or fresh card and the next morning run writes it |
+| **IPO calendar** | Open, coming, closed and just-listed issues on a three-week timeline, with price band, smallest bid, how much is existing owners selling, and Claude's view with reasons. Plan an application in one tap; desks with rules see the pre-clearance step and how long allotted shares stay locked |
 | **Returns** | Your portfolio against the *same money put in the Nifty 50 on the same days*, as a chart and as yearly XIRR for both, from daily closing prices |
 | **Tax** | For every lot: short or long term, the estimated tax if sold today, and what waiting until it turns long-term would save. Losses are set off the way the law allows, the ₹1.25 lakh long-term allowance is tracked, and each financial year exports to CSV for the ITR |
 | **Upcoming** | Automatic unlock and long-term-tax dates, plus results, dividends and splits |
-| **Market** | The morning market brief, your own journal notes, and links to the usual research sites |
+| **Market** | The morning market brief, a detailed view (indices, sectors, fund flows, dates ahead), your own journal notes, and links to the usual research sites |
 | **Profile and settings** | Risk appetite, horizon, goal, sectors to favour or avoid, emergency fund, monthly top-up, plus your rules (pre-clearance, hold days, tax slab), theme and backup. When the profile changes, the next morning run re-tunes the plan |
 | **Kite sync** | Read-only. Pulls holdings, today's fills (at the real average price), positions, last prices and idle cash. It can never place an order |
 | **Look and feel** | Light and dark themes, a bottom tab bar and bottom-sheet forms on phones, a wider layout on desktop |
@@ -173,6 +175,8 @@ One JSON document per item keeps the schema tiny and lets the app and the mornin
 | `px` | Last known price for a symbol |
 | `event` | A dated item: unlock, tax date, results, dividend |
 | `note` | Journal entry |
+| `research` | A research card for one stock: scores, numbers, analyst view, risks, results date. `ask` requests a fresh check |
+| `ipos` | The IPO calendar, refreshed by the runs |
 | `advice` / `brief` | The latest plan check or portfolio review, and the latest daily brief, written by the morning runs |
 
 The business rules (lock dates, FIFO matching, what is free to sell, capital maths, pipeline stages) live in one pure module, [`src/lib/domain.ts`](src/lib/domain.ts), so the screens stay thin.
@@ -253,6 +257,7 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 │   ├── components/            # shell, widgets, forms, sheets, Kite panel, tour, theme
 │   ├── lib/
 │   │   ├── domain.ts          # rules: locks, FIFO, capital, stages (pure functions)
+│   │   ├── research.ts        # research cards and IPO stages
 │   │   ├── returns.ts         # portfolio vs Nifty 50 and XIRR
 │   │   ├── tax.ts             # STCG / LTCG estimates and the ITR export
 │   │   ├── extract.ts         # reads text from attached PDFs in the browser

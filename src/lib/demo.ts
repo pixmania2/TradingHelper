@@ -1,6 +1,7 @@
 // Demo mode: a sample desk that lives only in this browser tab. Nothing here
 // touches the database, so the real sign-in and data rules stay untouched.
 import { addD, today } from "./format";
+import { demoBriefDetail, demoCards, demoIpos } from "./demo-research";
 import type { KiteSync } from "./kite/types";
 import type { Item } from "./types";
 
@@ -100,7 +101,8 @@ function seedNew(): Item[] {
         { sym: "BHARTIARTL", call: "Hold", reason: "Bought 12 days ago; in the lock." },
       ],
       reminders: ["NTPC approval lapses tonight: place the order today.", "HDFC Bank results in 9 days."], sources: src } as Item,
-    { id: "brief_latest", type: "brief", date: t(), headline: "Sample brief: Nifty 25,901 (-0.1%), Sensex 84,460 (-0.2%) as early gains faded.",
+    ...demoCards(["HDFCBANK", "BHARTIARTL", "BEL", "NTPC"]), demoIpos(), { id: "research_TITAN", type: "research", sym: "TITAN", follow: true, ask: true } as Item,
+    { id: "brief_latest", type: "brief", date: t(), detail: demoBriefDetail(), headline: "Sample brief: Nifty 25,901 (-0.1%), Sensex 84,460 (-0.2%) as early gains faded.",
       points: ["Pharma led and banks lagged (sample text).", "Inflation above 6% keeps rate hikes in play, the plan's main risk.", "FIIs were small buyers; DIIs took profits.", "Support near 25,550; resistance near 26,300."],
       watch: [{ sym: "BEL", note: "Inside your ₹410–435 entry range." }, { sym: "HDFCBANK", note: "Results in 9 days; no action needed." }], sources: src } as Item,
   ] as Item[]);
@@ -136,7 +138,8 @@ function seedPro(): Item[] {
       ],
       themes: [{ name: "Tax-neutral rebalancing", why: "Losses on Zee and Asian Paints roughly cancel the gain from trimming HDFC Bank." }, { name: "Fewer, bigger positions", why: "Matches your note; fold small laggards into best ideas." }],
       reminders: ["Check long-term vs short-term in Console before selling: buy dates from Kite are approximate."], sources: src } as Item,
-    { id: "brief_latest", type: "brief", date: t(), headline: "Sample brief: Nifty 25,901 (-0.1%), Sensex 84,460 (-0.2%).",
+    ...demoCards(["HDFCBANK", "BEL", "NTPC", "POLYCAB", "SRF"]), demoIpos(),
+    { id: "brief_latest", type: "brief", date: t(), detail: demoBriefDetail(), headline: "Sample brief: Nifty 25,901 (-0.1%), Sensex 84,460 (-0.2%).",
       points: ["Banks lagged on inflation worries (sample text).", "IT steady ahead of US data.", "Gold near record highs."],
       watch: [{ sym: "HDFCBANK", note: "Your largest holding; results in 9 days." }], sources: src } as Item,
   ] as Item[];

@@ -11,11 +11,11 @@ import { CountUp } from "./countup";
 import { ThemeToggle } from "./theme";
 import { cx } from "./ui";
 
-const DESK = [["/", "Overview"], ["/holdings", "Holdings"], ["/returns", "Returns"], ["/trades", "Trades"], ["/ideas", "Ideas"], ["/market", "Market"], ["/upcoming", "Upcoming"], ["/profile", "Profile and settings"]] as const;
+const DESK = [["/", "Overview"], ["/holdings", "Holdings"], ["/returns", "Returns"], ["/trades", "Trades"], ["/ideas", "Ideas"], ["/research", "Research"], ["/market", "Market"], ["/upcoming", "Upcoming"], ["/profile", "Profile and settings"]] as const;
 const MOBILE = [["/", "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"], ["/holdings", "Holdings", "M4 20V10M10 20V4M16 20v-7M22 20H2"],
   ["/returns", "Returns", "M3 17l6-6 4 4 8-8M15 7h6v6"], ["/trades", "Trades", "M4 7h13l-3-3M20 17H7l3 3"],
   ["/more", "More", "M5 12h.01M12 12h.01M19 12h.01"]] as const;
-const MORE = ["/more", "/ideas", "/market", "/upcoming", "/profile"];
+const MORE = ["/more", "/ideas", "/research", "/market", "/upcoming", "/profile"];
 
 export function Logo({ className = "size-9" }: { className?: string }) {
   return (
@@ -36,6 +36,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const desk = useDesk();
   const act = useActions();
   const k = kpis(desk.items);
+  // The prebuilt page doesn't know the visitor's clock. Showing date and greeting only once the desk has loaded
+  // keeps the first render identical to it; a mismatch makes React redo the page and drop the dark theme.
+  const now = desk.mode !== "loading";
   const ret = k.inv ? (k.val - k.inv) / k.inv * 100 : null;
   const tiles: { v: string; l: string; tone?: string }[] = [
     ...(k.holdDays > 0 ? [{ v: String(k.locked.length), l: `in the ${k.holdDays}-day lock`, tone: k.locked.length ? "text-[#fda4af]" : "" },
@@ -71,8 +74,8 @@ export function Shell({ children }: { children: ReactNode }) {
           </div>
           <div className={cx(path !== "/" && "hidden md:block")}>
           <div className="mt-5 animate-rise md:mt-8">
-            <p className="text-sm text-white/70">{new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" })} {k.holdDays > 0 ? ` · hold ${k.holdDays} days` : ""}</p>
-            <h1 className="mt-1 text-[28px] md:text-5xl">{greet()}{desk.name ? `, ${desk.name}` : ""}</h1>
+            <p className="text-sm text-white/70">{now ? new Date().toLocaleDateString("en-IN", { weekday: "long", day: "numeric", month: "long" }) : "\u00a0"} {now && k.holdDays > 0 ? ` · hold ${k.holdDays} days` : ""}</p>
+            <h1 className="mt-1 text-[28px] md:text-5xl">{now ? greet() : "\u00a0"}{desk.name ? `, ${desk.name}` : ""}</h1>
           </div>
           <div className="-mx-4 mt-4 flex snap-x snap-mandatory scroll-px-4 gap-2.5 overflow-x-auto px-4 pb-5 [scrollbar-width:none] md:mx-0 md:mt-7 md:grid md:grid-cols-5 md:gap-3 md:px-0 md:pb-7">
             {tiles.map((t, i) => (
