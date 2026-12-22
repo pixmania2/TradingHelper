@@ -7,15 +7,16 @@ import { useDesk } from "@/lib/store";
 import { kpis } from "@/lib/domain";
 import { fds, pct } from "@/lib/format";
 import { useActions } from "./actions";
+import { useKeepCalls } from "./scorecard";
 import { CountUp } from "./countup";
 import { ThemeToggle } from "./theme";
 import { cx } from "./ui";
 
-const DESK = [["/", "Overview"], ["/holdings", "Holdings"], ["/returns", "Returns"], ["/trades", "Trades"], ["/ideas", "Ideas"], ["/market", "Market"], ["/upcoming", "Upcoming"], ["/profile", "Profile and settings"]] as const;
+const DESK = [["/", "Overview"], ["/holdings", "Holdings"], ["/returns", "Returns"], ["/scorecard", "Scorecard"], ["/trades", "Trades"], ["/ideas", "Ideas"], ["/market", "Market"], ["/upcoming", "Upcoming"], ["/profile", "Profile and settings"]] as const;
 const MOBILE = [["/", "Home", "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"], ["/holdings", "Holdings", "M4 20V10M10 20V4M16 20v-7M22 20H2"],
   ["/returns", "Returns", "M3 17l6-6 4 4 8-8M15 7h6v6"], ["/trades", "Trades", "M4 7h13l-3-3M20 17H7l3 3"],
   ["/more", "More", "M5 12h.01M12 12h.01M19 12h.01"]] as const;
-const MORE = ["/more", "/ideas", "/market", "/upcoming", "/profile"];
+const MORE = ["/more", "/scorecard", "/ideas", "/market", "/upcoming", "/profile"];
 
 export function Logo({ className = "size-9" }: { className?: string }) {
   return (
@@ -35,6 +36,7 @@ export function Shell({ children }: { children: ReactNode }) {
   const path = usePathname();
   const desk = useDesk();
   const act = useActions();
+  useKeepCalls();
   const k = kpis(desk.items);
   const ret = k.inv ? (k.val - k.inv) / k.inv * 100 : null;
   const tiles: { v: string; l: string; tone?: string }[] = [
@@ -89,10 +91,10 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
 
       <nav className="sticky top-0 z-30 hidden border-b border-line bg-bg/80 backdrop-blur-lg md:block" aria-label="Sections">
-        <div className="mx-auto flex max-w-[1240px] gap-1 px-6 py-2.5">
+        <div className="mx-auto flex max-w-[1240px] gap-1 overflow-x-auto px-6 py-2.5 [scrollbar-width:none]">
           {DESK.map(([href, label]) => (
             <Link key={href} href={href} aria-current={on(href) ? "page" : undefined}
-              className={cx("rounded-full px-4 py-2 text-[15px] font-semibold transition-colors", on(href) ? "bg-ink text-bg" : "text-mute hover:bg-panel2 hover:text-ink")}>{label}</Link>
+              className={cx("flex-none whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-semibold transition-colors", on(href) ? "bg-ink text-bg" : "text-mute hover:bg-panel2 hover:text-ink")}>{label}</Link>
           ))}
         </div>
       </nav>
