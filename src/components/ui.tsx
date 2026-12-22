@@ -34,7 +34,7 @@ export function Sources({ list, max = 6 }: { list?: Source[]; max?: number }) {
   );
 }
 
-export const CALL_TONE: Record<string, string> = { Add: "ok", Buy: "ok", Hold: "brand", Wait: "warn", Watch: "warn", Trim: "hot", Sell: "hot", Avoid: "hot" };
+export const CALL_TONE: Record<string, string> = { Add: "ok", Buy: "ok", Apply: "ok", Hold: "brand", Wait: "warn", Watch: "warn", Trim: "hot", Sell: "hot", Exit: "hot", Avoid: "hot" };
 
 export function Grid({ children }: { children: ReactNode }) {
   return <div className="grid grid-cols-1 gap-x-6 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">{children}</div>;

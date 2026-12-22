@@ -4,6 +4,7 @@ import { all } from "@/lib/domain";
 import { fds } from "@/lib/format";
 import type { Note } from "@/lib/types";
 import { useActions } from "@/components/actions";
+import { BriefDetailSection } from "@/components/brief-detail";
 import { BriefSection } from "@/components/widgets";
 import { Grid, Section } from "@/components/ui";
 
@@ -39,6 +40,7 @@ export default function Market() {
         )) : <p className="mute p-1">Write down what moved the market and what you think it means. Re-reading these is how you learn your own patterns.</p>}</div>
       </Section>
     </Grid>
+    <BriefDetailSection />
     <Section eyebrow="Open in a new tab" title="Sources">
       <div className="stagger grid gap-3 sm:grid-cols-[repeat(auto-fill,minmax(220px,1fr))]">
         {LINKS.map(([t, u, d]) => <a key={u} href={u} target="_blank" rel="noopener noreferrer" className="group block rounded-2xl border border-line bg-panel px-4 py-3.5 shadow-card transition-[transform,border-color] hover:border-brand/50 md:hover:-translate-y-0.5"><b className="flex items-center justify-between">{t}<span className="text-mute transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5">↗</span></b><span className="text-[13px] text-mute">{d}</span></a>)}

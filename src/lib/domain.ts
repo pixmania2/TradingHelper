@@ -1,5 +1,5 @@
 import { addD, addY, diff, fd, today } from "./format";
-import type { Capital, DeskEvent, Idea, Item, Lot, Plan, Sell, Settings, Stage, Trade } from "./types";
+import type { Capital, DeskEvent, Idea, Item, Lot, Plan, Research, Sell, Settings, Stage, Trade } from "./types";
 
 export type Items = Map<string, Item>;
 
@@ -62,7 +62,7 @@ export function fifoSell(items: Items, a: { sym: string; qty: number; price: num
   return { writes, left };
 }
 
-export interface UpcomingEvent { date: string; sym?: string; kind: string; note?: string; auto?: boolean; id?: string }
+export interface UpcomingEvent { date: string; sym?: string; kind: string; note?: string; auto?: boolean; id?: string; /** Date not confirmed yet. */ expected?: boolean }
 export function events(items: Items): UpcomingEvent[] {
   const out: UpcomingEvent[] = [], t = today(), c = cfg(items);
   for (const l of openLots(items)) {
@@ -70,7 +70,14 @@ export function events(items: Items): UpcomingEvent[] {
     if (!i.ok) out.push({ date: i.el, sym: l.sym, kind: "Sell-eligible", auto: true, note: `${l.qty} sh bought ${fd(l.date)} come out of the ${c.holdDays}-day lock` });
     if (!i.ltcg) out.push({ date: i.lt, sym: l.sym, kind: "Long-term", auto: true, note: `${l.qty} sh cross 12 months: gains taxed as LTCG instead of STCG` });
   }
-  for (const e of all<DeskEvent>(items, "event")) out.push(e);
+  const own = all<DeskEvent>(items, "event");
+  out.push(...own);
+  // Dates from the research cards, unless the user already has the same event.
+  const has = (sym: string, kind: string) => own.some((e) => e.sym === sym && e.kind === kind && e.date >= t);
+  for (const r of all<Research>(items, "research")) {
+    if (r.results?.date && !has(r.sym, "Results")) out.push({ date: r.results.date, sym: r.sym, kind: "Results", auto: true, expected: !r.results.confirmed, note: [r.results.confirmed ? "" : "Expected, not confirmed", r.results.note].filter(Boolean).join(" · ") || "Quarterly results" });
+    if (r.exDiv?.date && !has(r.sym, "Ex-dividend")) out.push({ date: r.exDiv.date, sym: r.sym, kind: "Ex-dividend", auto: true, note: r.exDiv.note });
+  }
   return out.filter((e) => e.date >= t).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
 }
 

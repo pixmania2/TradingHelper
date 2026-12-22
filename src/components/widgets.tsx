@@ -8,7 +8,7 @@ import { useActions } from "./actions";
 import { Decide } from "./decide";
 import { CALL_TONE, cx, Empty, Section, Sources, SymBadge, symHue, Tag } from "./ui";
 
-const KIND_TONE: Record<string, string> = { "Sell-eligible": "ok", "Long-term": "brand", "Clearance ends": "hot", Results: "warn", "Ex-dividend": "warn", "Split/Bonus": "warn" };
+const KIND_TONE: Record<string, string> = { "Sell-eligible": "ok", "Long-term": "brand", "Clearance ends": "hot", Results: "warn", "Ex-dividend": "warn", "Split/Bonus": "warn", "IPO closes": "hot" };
 const STAGE_TONE: Record<string, string> = { Planned: "brand", "Pre-cleared": "warn", "Order entered": "hot", Executed: "ok" };
 
 export function StageTag({ t }: { t: Trade }) {
