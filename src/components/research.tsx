@@ -192,30 +192,35 @@ function IpoTimeline({ list }: { list: Ipo[] }) {
   const t = today(), start = addD(t, -4), days = Array.from({ length: DAYS }, (_, i) => addD(start, i));
   const rows = list.filter((i) => i.open && i.close && i.open <= days[DAYS - 1] && (i.list || i.close) >= start);
   if (!rows.length) return null;
-  const pos = (d: string) => (diff(start, d) / DAYS) * 100, cell = 100 / DAYS;
-  return <div className="panel mb-5">
-    <div className="mb-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-mute">
+  const at = (d: string) => (diff(start, d) / DAYS) * 100, cell = 100 / DAYS;
+  // Names sit beside the bars on wide screens and above them on phones, never on top of the grid.
+  const row = "grid gap-x-5 gap-y-1.5 md:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] md:items-center";
+  return <div className="panel mb-6">
+    <div className="mb-4 flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] text-mute">
       <span className="flex items-center gap-1.5"><i className="h-2.5 w-5 rounded-full bg-brand" />Open for bids</span>
       <span className="flex items-center gap-1.5"><i className="size-2.5 rounded-full bg-accent" />Listing day</span>
-      <span className="flex items-center gap-1.5"><i className="h-3 w-0.5 bg-hot" />Today</span>
+      <span className="flex items-center gap-1.5"><i className="h-3 w-2.5 rounded-sm bg-hot/35" />Today</span>
     </div>
-    <div className="relative">
-      <div className="pointer-events-none absolute inset-0">
-        {days.map((d) => [0, 6].includes(pd(d).getDay()) && <i key={d} className="absolute inset-y-0 bg-panel2" style={{ left: `${pos(d)}%`, width: `${cell}%` }} />)}
-        <i className="absolute inset-y-0 w-0.5 bg-hot/40" style={{ left: `${pos(t) + cell / 2}%` }} />
-      </div>
-      <div className="relative h-5 text-[11px] text-mute">{days.map((d, i) => i % 4 === 0 && <span key={d} className={cx("absolute whitespace-nowrap", d === t && "font-bold text-hot")} style={{ left: `${pos(d)}%` }}>{fds(d)}</span>)}</div>
-      {rows.map((i) => {
-        const a = Math.max(0, pos(i.open!)), b = Math.min(100, pos(i.close!) + cell);
-        return <div key={ipoKey(i)} className="relative py-1.5">
-          <p className="truncate text-[13px] font-semibold">{i.name} <span className="font-normal text-mute">{fds(i.open)} to {fds(i.close)}</span></p>
-          <div className="relative mt-1 h-3">
-            {b > 0 && <i className="absolute inset-y-0 rounded-full bg-brand" style={{ left: `${a}%`, width: `${Math.max(cell, b - a)}%` }} />}
-            {i.list && i.list >= start && i.list <= days[DAYS - 1] && <i className="absolute top-0 size-3 -translate-x-1/2 rounded-full bg-accent" style={{ left: `${pos(i.list) + cell / 2}%` }} title={`Lists ${fd(i.list)}`} />}
-          </div>
-        </div>;
-      })}
+    <div className={row}>
+      <span className="hidden md:block" />
+      <div className="relative mb-2 h-5 text-[11px] text-mute md:mb-0">{days.map((d, i) => i % 4 === 0 && i < DAYS - 2 && (
+        <span key={d} className={cx("absolute -translate-x-1/2 whitespace-nowrap", i === 0 && "translate-x-0", d === t && "font-bold text-hot")} style={{ left: `${i === 0 ? 0 : at(d) + cell / 2}%` }}>{d === t ? "Today" : fds(d)}</span>))}</div>
     </div>
+    <div className="grid gap-4 md:gap-2.5">{rows.map((i) => {
+      const a = Math.max(0, at(i.open!)), b = Math.min(100, at(i.close!) + cell), lists = i.list && i.list >= start && i.list <= days[DAYS - 1] ? i.list : null;
+      return <div key={ipoKey(i)} className={row}>
+        <div className="flex items-baseline justify-between gap-3 md:block">
+          <p className="truncate text-sm font-semibold">{i.name}</p>
+          <p className="flex-none text-[12px] text-mute">{fds(i.open)} to {fds(i.close)}</p>
+        </div>
+        <div className="relative h-6 overflow-hidden rounded-lg bg-panel2 md:h-8" role="img" aria-label={`Open ${fd(i.open)} to ${fd(i.close)}${i.list ? `, lists ${fd(i.list)}` : ""}`}>
+          {days.map((d) => [0, 6].includes(pd(d).getDay()) && <i key={d} className="absolute inset-y-0 bg-line/60" style={{ left: `${at(d)}%`, width: `${cell}%` }} />)}
+          <i className="absolute inset-y-0 bg-hot/35" style={{ left: `${at(t)}%`, width: `${cell}%` }} />
+          {b > 0 && <i className="absolute inset-y-1.5 rounded-full bg-brand md:inset-y-2" style={{ left: `${a}%`, width: `${b - a}%` }} />}
+          {lists && <i className="absolute top-1/2 size-3 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent" style={{ left: `${at(lists) + cell / 2}%` }} />}
+        </div>
+      </div>;
+    })}</div>
   </div>;
 }
 

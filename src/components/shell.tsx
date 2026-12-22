@@ -92,10 +92,10 @@ export function Shell({ children }: { children: ReactNode }) {
       </header>
 
       <nav className="sticky top-0 z-30 hidden border-b border-line bg-bg/80 backdrop-blur-lg md:block" aria-label="Sections">
-        <div className="mx-auto flex max-w-[1240px] gap-1 px-6 py-2.5">
+        <div className="mx-auto flex max-w-[1240px] gap-1 overflow-x-auto px-6 py-2.5 [scrollbar-width:none]">
           {DESK.map(([href, label]) => (
             <Link key={href} href={href} aria-current={on(href) ? "page" : undefined}
-              className={cx("rounded-full px-4 py-2 text-[15px] font-semibold transition-colors", on(href) ? "bg-ink text-bg" : "text-mute hover:bg-panel2 hover:text-ink")}>{label}</Link>
+              className={cx("flex-none whitespace-nowrap rounded-full px-4 py-2 text-[15px] font-semibold transition-colors", on(href) ? "bg-ink text-bg" : "text-mute hover:bg-panel2 hover:text-ink")}>{label}</Link>
           ))}
         </div>
       </nav>
