@@ -7,6 +7,7 @@ import { useActions } from "@/components/actions";
 import { Suspense, useState } from "react";
 import { KitePanel } from "@/components/kite";
 import { StatementPanel } from "@/components/statement";
+import { HealthCard } from "@/components/health";
 import { cx, Empty, Section, SymBadge, Tag } from "@/components/ui";
 
 const Stat = ({ label, children, className }: { label: string; children: React.ReactNode; className?: string }) =>
@@ -72,6 +73,7 @@ export default function Holdings() {
         {unpriced > 0 && <p className="mute mt-3 text-[13px]">{unpriced} {unpriced === 1 ? "stock has" : "stocks have"} no price yet, so {unpriced === 1 ? "it is" : "they are"} counted at cost. Sync Kite or type the last price below.</p>}
       </div> : <Empty icon="📈">No holdings yet. Import your equity tradebook from Zerodha Console (Reports, then Tradebook) or record a buy by hand.</Empty>}
     </Section>
+    {rows.length > 0 && <HealthCard />}
     {c.broker === "statement" ? <StatementPanel /> : <Suspense><KitePanel /></Suspense>}
     {rows.length > 0 && <Section eyebrow={`${rows.length} stocks`} title="By stock" action={<div className="flex gap-1 rounded-full bg-panel2 p-1 text-[13px] font-semibold" role="radiogroup" aria-label="Sort">
       {([["value", "Value"], ["pl", "P&L %"], ["name", "A–Z"]] as const).map(([k, l]) => <button key={k} role="radio" aria-checked={sort === k} onClick={() => setSort(k)} className={cx("rounded-full px-3 py-1.5 transition-colors", sort === k ? "bg-panel text-ink shadow-card" : "text-mute")}>{l}</button>)}
