@@ -5,7 +5,7 @@
 // with marginal relief just above; the rebate never covers tax on equity gains (sections 111A and 112A).
 // 4% cess on top. Surcharge, STT, brokerage and carried-forward losses are left out: this is an estimate.
 import { addD, addY, diff, today } from "./format";
-import { all, cfg, openLots, px, type Items } from "./domain";
+import { all, cfg, openLots, px, unlockDate, type Items } from "./domain";
 import type { Lot, Sell, Settings } from "./types";
 
 export const RATES = { stcg: 0.2, ltcg: 0.125, allowance: 125000, cess: 0.04 };
@@ -126,7 +126,7 @@ export function lotTaxes(items: Items): { rows: LotTax[]; fy: FY; base: TaxSum; 
   const base = taxFor(gains, slab);
   const rows = openLots(items).map((l) => {
     const p = px(items, l.sym), bond = l.kind === "Bond" || bonds.has(l.sym), long = isLong(l.date, t), ltDate = longFrom(l.date);
-    const sellableOn = addD(l.date, c.holdDays);
+    const sellableOn = unlockDate(items, l);
     if (p == null) return { lot: l, price: null, gain: null, long, ltDate, daysToLong: Math.max(0, diff(t, ltDate)), sellable: t >= sellableOn, sellableOn, taxNow: null, taxIfLong: null, saving: null, bond };
     const g: Gain = { sym: l.sym, qty: l.qty, buyDate: l.date, buyPrice: l.price, date: t, price: p, gain: (p - l.price) * l.qty, long, bond, days: diff(l.date, t) };
     const taxNow = taxFor([...gains, g], slab).tax - base.tax;

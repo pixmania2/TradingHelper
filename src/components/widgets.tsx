@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useDesk } from "@/lib/store";
-import { capitalInfo, cfg, lotInfo, openLots, plan, planBought, tradeCount, tradeInfo, type UpcomingEvent } from "@/lib/domain";
+import { capitalInfo, cfg, lotInfo, openLots, plan, planBought, relock, tradeCount, tradeInfo, type UpcomingEvent } from "@/lib/domain";
 import { diff, fd, fds, inr, pd, today } from "@/lib/format";
 import type { Advice, Brief, Lot, Trade } from "@/lib/types";
 import { useActions } from "./actions";
@@ -16,16 +16,26 @@ export function StageTag({ t }: { t: Trade }) {
   return <span className="inline-flex flex-wrap gap-1"><Tag dot tone={STAGE_TONE[i.st]}>{i.st}</Tag>{i.lapsed && <Tag tone="hot">cleared {fds(i.pre)}, may have lapsed</Tag>}</span>;
 }
 
+/** Warns that buying more of a held stock restarts its hold. */
+export function RelockNote({ sym }: { sym: string }) {
+  const { items } = useDesk();
+  const r = relock(items, sym);
+  if (!r) return null;
+  return <p className="mt-2 rounded-xl bg-panel2 px-3 py-2 text-[13px] text-mute">Buying more restarts the {cfg(items).holdDays}-day hold on the {r.held} you own: {r.free ? "free to sell now" : `free on ${fd(r.from)}`}, but locked till {fd(r.to)} if you buy today.</p>;
+}
+
 export function LockRows({ lots }: { lots: Lot[] }) {
   const { items } = useDesk();
   const c = cfg(items);
   if (!lots.length) return <Empty icon="⏳">No open lots yet. Record a buy, or import your tradebook from Console on the Holdings tab.</Empty>;
-  return <div className="stagger grid gap-4">{lots.map((l, idx) => {
+  const rows = [...new Set(lots.map((l) => l.sym))].map((sym) => { const L = lots.filter((l) => l.sym === sym); return { l: L[0], qty: L.reduce((a, x) => a + x.qty, 0), buys: L.length }; })
+    .sort((a, b) => lotInfo(items, a.l).left - lotInfo(items, b.l).left);
+  return <div className="stagger grid gap-4">{rows.map(({ l, qty, buys }, idx) => {
     const i = lotInfo(items, l), w = Math.max(4, Math.min(100, i.held / c.holdDays * 100));
     return (
-      <div key={l.id}>
+      <div key={l.sym}>
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5"><SymBadge sym={l.sym} size="size-8" /><b className="font-display">{l.sym}</b><span className="mute">{l.qty} sh</span></div>
+          <div className="flex items-center gap-2.5"><SymBadge sym={l.sym} size="size-8" /><b className="font-display">{l.sym}</b><span className="mute">{qty} sh{buys > 1 ? ` · last bought ${fds(i.last)}` : ""}</span></div>
           {i.ok ? <Tag tone="ok" dot>Free since {fds(i.el)}</Tag> : <span className="text-sm"><b className="num text-base">{i.left}</b> <span className="text-mute">days · {fds(i.el)}</span></span>}
         </div>
         <div className="relative h-3 overflow-hidden rounded-full bg-panel2" title={`${i.held} of ${c.holdDays} days`}>
@@ -68,6 +78,7 @@ function Calls({ list, date }: { list?: Advice["actions"]; date: string }) {
     <div key={i} className="flex items-start gap-3 rounded-2xl bg-panel p-3">
       <SymBadge sym={x.sym} size="size-9" />
       <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><b>{x.sym}</b><Tag tone={CALL_TONE[x.call]}>{x.call}</Tag></div><p className="mt-0.5 text-sm text-mute">{x.reason}</p>
+        {(x.call === "Buy" || x.call === "Add") && <RelockNote sym={x.sym} />}
         {x.call !== "Hold" && <Decide src="call" sym={x.sym} call={x.call} recDate={x.since || date} />}</div>
     </div>))}</div></>;
 }
@@ -118,6 +129,7 @@ export function PlanSection() {
                   <div className="rounded-xl bg-panel px-2.5 py-2"><span className="block text-[11px] text-mute">Target ₹</span><b className="num">{i.target ?? "–"}</b></div>
                 </div>
                 {i.thesis && <p className="mt-2.5 text-[13px] text-mute">{i.thesis}</p>}
+                {!done && <RelockNote sym={i.sym} />}
                 {!done && <button className="btn btn-sm btn-pri mt-3" onClick={() => act.fromPlan(i)}>Start buy →</button>}
               </div>
             );

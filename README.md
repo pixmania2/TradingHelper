@@ -30,8 +30,9 @@ No account needed. The demo walks you through the two-step sign-in (use code **`
 Many people who work in finance can't trade freely. Every trade has to be **pre-cleared** with compliance (approval is often valid for that day only), and anything bought has to be **held for a minimum period**, commonly 60 days, before it can be sold. Brokerage apps know nothing about these rules, so it's easy to:
 
 - place an order after the clearance has expired,
-- try to sell a lot that is still locked,
-- lose track of which lot unlocks when, or when gains turn long-term for tax,
+- try to sell shares that are still locked,
+- forget that buying more of a stock restarts the clock for the shares already held,
+- lose track of what unlocks when, or when gains turn long-term for tax,
 - react to daily noise instead of following a plan.
 
 Trade desk sits next to the broker (Zerodha Kite in this case) and keeps all of that in one place. It also works for an experienced trader with **no rules at all**: the same app switches to a portfolio-review mode for them.
@@ -44,7 +45,7 @@ Trade desk sits next to the broker (Zerodha Kite in this case) and keeps all of 
 | --- | --- | --- |
 | Home | A **long-term plan**: what to buy, how much, entry range, target, why | A **portfolio review**: Hold / Add / Trim / Exit call on each holding, plus new ideas |
 | Trades | Planned → **Pre-cleared** → Order entered → Executed | Planned → Order entered → Executed |
-| Selling | Only lots past the 60-day lock, first-in first-out | Any time |
+| Selling | Only once 60 days have passed since the latest buy of that stock, first-in first-out | Any time |
 | Morning notes | Plan check-ins: is the plan on track, what to do today | Brief on the symbols they hold |
 
 Each user picks their situation in a short first-login onboarding. The rules are settings, not code paths, so the hold period and clearance validity can be changed any time.
@@ -53,10 +54,10 @@ Each user picks their situation in a short first-login onboarding. The rules are
 
 | Area | What you get |
 | --- | --- |
-| **Home** | Greeting, key numbers (locked lots, free to sell, trades in progress, next unlock, overall return), "Needs your attention" cards, capital, the plan or review, and the next 30 days |
+| **Home** | Greeting, key numbers (locked stocks, free to sell, trades in progress, next unlock, overall return), "Needs your attention" cards, capital, the plan or review, and the next 30 days |
 | **Capital** | Add money or plan a withdrawal with a target date. The next morning's plan folds new money in, or shrinks to free cash by the date, picking sells that are past the lock with the least tax. With Kite linked, shows *actual* capital = invested + idle cash in the broker, and nudges you to fund the gap |
 | **Trades** | A board for buys and sells that moves each trade through its stages. Executed buys create lots; executed sells close lots FIFO and are blocked while locked. Trades left open past their same-day clearance are flagged |
-| **Holdings** | A dashboard: current value, invested, overall and today's P&L, booked P&L, what is free to sell, and an allocation bar. Each stock shows when it was bought, its P&L, weight and today's move. Every buy is its own lot with its unlock date and short-to-long-term tax date. Record buys by hand, import a broker tradebook CSV, or sync from Kite. Closed trades are compared with the Nifty over the same period |
+| **Holdings** | A dashboard: current value, invested, overall and today's P&L, booked P&L, what is free to sell, and an allocation bar. Each stock shows when it was bought, its P&L, weight and today's move. A stock unlocks as a whole, counted from its latest buy; every buy is its own lot with its short-to-long-term tax date. Record buys by hand, import a broker tradebook CSV, or sync from Kite. Closed trades are compared with the Nifty over the same period |
 | **Health check** | Opens from Holdings. Stocks above your limit, sector weights against the Nifty 50 (index funds are split into what they hold), companies you own twice, and an estimate of what a 10% to 60% market fall would cost, including how much is locked |
 | **Ideas** | Your own ideas with thesis, entry, target and stop. Attach a PDF or notes as evidence (even private research): the text is read on the device and saved privately with the idea, and the next morning run checks it against public information and writes its verdict on the card |
 | **Research cards** | One card for every stock you hold, plan, have an idea on or follow: quality, growth, valuation and market-view scores, key numbers, analyst view, risks, how the levels were set, a one-year price chart and the next results date. Ask for a new or fresh card and the next morning run writes it |
@@ -234,7 +235,7 @@ The theme is called **Night market**: a deep indigo brand colour with a warm mar
 ## Thinking and trade-offs
 
 - **A stable plan beats daily noise.** The first version re-ran a full analysis every morning and the calls kept shifting. The plan is now set once against a horizon and only changes for a real reason, with a written log. Daily runs report; they don't re-decide.
-- **Build the rules in, don't remind about them.** You can't move a trade to "Order entered" without passing "Pre-cleared", and you can't sell a lot that is still locked. Clearance expiry and unlock dates are computed, not remembered.
+- **Build the rules in, don't remind about them.** You can't move a trade to "Order entered" without passing "Pre-cleared", and you can't sell a stock that is still locked. Clearance expiry and unlock dates are computed, not remembered.
 - **Pre-clearance happens outside the app.** Compliance approval comes from a separate work system. The app only records that it happened and when, instead of pretending to integrate with something it shouldn't touch.
 - **The app never trades.** Kite access is read-only by design, and orders are always placed by the person in Kite. That keeps the blast radius small and the compliance story simple.
 - **One app, rules as settings.** A seasoned trader with no restrictions uses the same code with different settings (no clearance, zero hold days) and gets a portfolio review instead of a starter plan. No fork to maintain.

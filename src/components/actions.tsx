@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useDesk } from "@/lib/store";
 import { useSheet } from "./sheet";
 import { FormSheet, InfoActions, type Values } from "./form";
-import { all, capitalInfo, cfg, eligibleQty, fifoSell, IDEA_STATUS, KINDS, lotInfo, needsPreclear, nextStage, planBought, plan, px, tradeCount, tradeInfo, type Items } from "@/lib/domain";
+import { all, capitalInfo, cfg, eligibleQty, fifoSell, IDEA_STATUS, KINDS, lotInfo, needsPreclear, nextStage, planBought, plan, px, relock, tradeCount, tradeInfo, type Items } from "@/lib/domain";
 import { importCSV, type ImportResult } from "@/lib/csv";
 import { fd, SYM, today } from "@/lib/format";
 import type { Capital, DeskEvent, Doc, Idea, Item, Kind, Lot, Note, PlanItem, Side, Trade } from "@/lib/types";
@@ -52,7 +52,7 @@ export function useActions() {
       if (v.side === "Sell") {
         const e = eligibleQty(items, sym, today());
         if (!e.ok && !e.lock) return `You hold no ${sym}.`;
-        if (n(v.qty) && n(v.qty)! > e.ok) flash(`Only ${e.ok} ${sym} shares are past the lock today${e.next ? `; more unlock ${fd(e.next)}` : ""}.`);
+        if (n(v.qty) && n(v.qty)! > e.ok) flash(e.lock ? `All ${e.lock} ${sym} shares are locked until ${fd(e.next)} (${cfg(items).holdDays} days from your latest buy).` : `You hold only ${e.ok} ${sym} shares.`);
       }
       if (!o.id) { const tc = tradeCount(items); if (tc.cap && tc.left <= 0) flash(`Heads up: you've used all ${tc.cap} trades for ${tc.label}. Executing this would break the limit.`); else if (tc.cap && tc.left <= 5) flash(`${tc.left} trades left this quarter.`); }
       put({ ...o, ...v, id: o.id || "", type: "clr", sym, reqDate: o.reqDate || today() } as Trade);
@@ -83,7 +83,7 @@ export function useActions() {
   const sale = (sym: string, from?: Trade) => {
     const e = eligibleQty(items, sym, today());
     open(`${from ? "Order executed" : "Record a sale"}: ${sym}`, <FormSheet
-      intro={<p className="mute mb-3">{e.ok} shares eligible today{e.lock ? `, ${e.lock} still locked` : ""}. Lots are matched oldest first (FIFO), which is how your demat account treats them.</p>}
+      intro={<p className="mute mb-3">{e.lock ? `All ${e.lock} shares are locked until ${fd(e.next)}.` : `${e.ok} shares can be sold today.`} Lots are matched oldest first (FIFO), which is how your demat account treats them.</p>}
       fields={[
         { k: "qty", label: "Quantity", type: "number", value: from?.qty ?? e.ok },
         { k: "price", label: "Sell price (₹)", type: "number", value: from?.price ?? px(items, sym) },
@@ -93,7 +93,7 @@ export function useActions() {
         const qty = n(v.qty), price = n(v.price), date = s(v.date);
         if (!qty || !price) return "Quantity and price are needed.";
         const q = eligibleQty(items, sym, date);
-        if (qty > q.ok) return `Only ${q.ok} shares are past the lock on that date.${q.next ? ` More unlock on ${fd(q.next)}.` : ""}`;
+        if (qty > q.ok) return q.lock ? `All ${q.lock} shares were locked on that date. They unlock on ${fd(q.next)}, ${cfg(items).holdDays} days from the latest buy.` : `You held only ${q.ok} shares on that date.`;
         const r = fifoSell(items, { sym, qty, price, date, nifty: n(v.nifty), ref: from?.id });
         if (from) r.writes.push({ ...from, status: "Executed", execDate: date, qty, price });
         put(...r.writes);

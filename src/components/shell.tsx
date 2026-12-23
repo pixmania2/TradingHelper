@@ -43,9 +43,9 @@ export function Shell({ children }: { children: ReactNode }) {
   const now = desk.mode !== "loading";
   const ret = k.inv ? (k.val - k.inv) / k.inv * 100 : null;
   const tiles: { v: string; l: string; tone?: string }[] = [
-    ...(k.holdDays > 0 ? [{ v: String(k.locked.length), l: `in the ${k.holdDays}-day lock`, tone: k.locked.length ? "text-[#fda4af]" : "" },
-      { v: String(k.lots.length - k.locked.length), l: "free to sell", tone: "text-[#86efac]" }]
-      : [{ v: String(new Set(k.lots.map((l) => l.sym)).size), l: "stocks held", tone: "" }, { v: k.val ? `₹${(k.val / 1e5).toFixed(k.val >= 1e7 ? 0 : 2)}L` : "–", l: "current value", tone: "" }]),
+    ...(k.holdDays > 0 ? [{ v: String(k.locked.length), l: `${k.locked.length === 1 ? "stock" : "stocks"} in the ${k.holdDays}-day lock`, tone: k.locked.length ? "text-[#fda4af]" : "" },
+      { v: String(k.stocks.length - k.locked.length), l: "free to sell", tone: "text-[#86efac]" }]
+      : [{ v: String(k.stocks.length), l: "stocks held", tone: "" }, { v: k.val ? `₹${(k.val / 1e5).toFixed(k.val >= 1e7 ? 0 : 2)}L` : "–", l: "current value", tone: "" }]),
     { v: String(k.pending.length), l: "trades in progress", tone: k.pending.length ? "text-accent" : "" },
     ...(k.holdDays > 0 ? [{ v: k.next ? `${k.next.i.left}d` : "–", l: k.next ? `${k.next.l.sym} unlocks ${fds(k.next.i.el)}` : "next unlock" }] : []),
     { v: ret != null ? pct(ret) : "–", l: k.inv ? `on ₹${Math.round(k.inv).toLocaleString("en-IN")}${k.miss ? ` · ${k.miss} unpriced` : ""}` : "return", tone: ret == null ? "" : ret >= 0 ? "text-[#86efac]" : "text-[#fda4af]" },
