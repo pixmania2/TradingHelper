@@ -245,8 +245,8 @@ function IpoCard({ i }: { i: Ipo }) {
       {i.verdict && <Tag dot tone={CALL_TONE[i.verdict]}>{i.verdict}</Tag>}
     </div>
     {i.about && <p className="line-clamp-3 text-sm text-mute">{i.about}</p>}
-    {i.open || i.close ? <ol className="grid grid-cols-4 gap-1 text-center text-[12px]">{steps.map(([k, d]) => {
-      const done = !!d && d <= t;
+    {i.open || i.close || i.allot || i.list ? <ol className="grid grid-cols-4 gap-1 text-center text-[12px]">{steps.map(([k, d]) => {
+      const done = d ? d <= t : k === "Opens" ? st !== "Opening soon" : k === "Closes" && (st === "Listed" || st === "Closed, not listed yet");
       return <li key={k}><i className={cx("mx-auto mb-1.5 block h-1.5 rounded-full", done ? "bg-brand" : "bg-panel2")} /><span className="block text-mute">{k}</span><b className="block">{d ? fds(d) : "–"}</b></li>;
     })}</ol> : <p className="text-sm"><b>Dates not announced.</b> {i.when && <span className="text-mute">{i.when}</span>}</p>}
     <div className="grid grid-cols-3 gap-2">
@@ -260,7 +260,7 @@ function IpoCard({ i }: { i: Ipo }) {
     {i.why && <p className="line-clamp-4 text-sm">{i.why}</p>}
     {biddable && (pre || free) && <p className="rounded-xl bg-panel2 px-3 py-2 text-[13px] text-mute">{pre && "Pre-clear before you bid. "}{free && `Shares you're allotted stay locked for ${hold} days, until ${fd(free)}.`}</p>}
     <div className="mt-auto flex flex-wrap gap-2">
-      {biddable && i.open && !planned && <button className={cx("btn btn-sm", i.verdict === "Apply" && "btn-pri")} onClick={() => act.trade({ sym: ipoSym(i), side: "Apply IPO", kind: "IPO", qty: min.shares || null, price: i.priceHigh ?? null, status: "Planned", note: `IPO${i.open ? `, open ${fds(i.open)} to ${fds(i.close)}` : ""}` })}>Plan application</button>}
+      {biddable && (i.open || i.close) && !planned && <button className={cx("btn btn-sm", i.verdict === "Apply" && "btn-pri")} onClick={() => act.trade({ sym: ipoSym(i), side: "Apply IPO", kind: "IPO", qty: min.shares || null, price: i.priceHigh ?? null, status: "Planned", note: `IPO${i.open ? `, open ${fds(i.open)} to ${fds(i.close)}` : ""}` })}>Plan application</button>}
       {biddable && i.close && <button className="btn btn-sm" onClick={() => {
         if (remind) { void del(ipoEventId(i)); return; }
         void put({ id: ipoEventId(i), type: "event", date: i.close!, sym: ipoSym(i), kind: "IPO closes", note: `Last day to bid for ${i.name}` } as DeskEvent); flash(`${i.name} added to Upcoming.`);
