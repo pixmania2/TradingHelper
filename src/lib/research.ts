@@ -57,17 +57,19 @@ export function stockCards(items: Items): StockCard[] {
 export type IpoStage = "Open now" | "Opening soon" | "Closed, not listed yet" | "Listed";
 export const IPO_STAGES: IpoStage[] = ["Open now", "Opening soon", "Closed, not listed yet", "Listed"];
 
-/** Worked out from the dates each time, so the page stays right between Claude's runs. */
+/** Worked out from the dates each time, so the page stays right between Claude's runs. Sources often leave a date out:
+ * a listing or allotment date with no bidding dates means bidding is over, and bids so far mean it has opened. */
 export function ipoStage(i: Ipo, on = today()): IpoStage {
   if (i.list && on >= i.list) return "Listed";
   if (i.close && on > i.close) return "Closed, not listed yet";
-  if (i.open && on >= i.open) return "Open now";
+  if (i.open ? on >= i.open : !!i.close && !!i.subscribed) return "Open now";
+  if (!i.open && !i.close && (i.list || i.allot)) return "Closed, not listed yet";
   return "Opening soon";
 }
 
-/** Smallest bid a retail investor can make at the top of the price band. */
+/** Smallest bid at the top of the price band. SME issues need at least two lots. */
 export function ipoMin(i: Ipo) {
-  const shares = i.lot ? i.lot * (i.minLots || 1) : 0;
+  const shares = i.lot ? i.lot * (i.minLots || (i.board === "SME" ? 2 : 1)) : 0;
   return { shares, amount: shares && i.priceHigh ? shares * i.priceHigh : null };
 }
 export const ipoSym = (i: Ipo) => i.sym || i.name.toUpperCase().replace(/\b(LTD|LIMITED|IPO)\b\.?/g, "").replace(/[^A-Z0-9]/g, "").slice(0, 20);
