@@ -49,7 +49,7 @@ export default function Home() {
     <CapitalCard />
     {plan(items) ? <PlanSection /> : <ReviewSection />}
     <Grid>
-      {c.holdDays > 0 ? <Section title={`The ${c.holdDays}-day lock`} eyebrow="Bars fill as each lot nears sell-eligible">
+      {c.holdDays > 0 ? <Section title={`The ${c.holdDays}-day lock`} eyebrow="A stock unlocks as a whole, counted from its latest buy">
         <div className="panel"><LockRows lots={openLots(items)} /></div>
       </Section> : <div />}
       <Section title="Next 30 days" eyebrow="Unlocks, results, dividends"><div className="panel p-2 md:p-3"><EventRows list={ev} max={8} /></div></Section>

@@ -4,7 +4,7 @@ import { all, cfg, needsPreclear, nextLabel, stagesFor, tradeCount, tradeInfo } 
 import { fd, inr } from "@/lib/format";
 import type { Trade } from "@/lib/types";
 import { useActions } from "@/components/actions";
-import { StageTag } from "@/components/widgets";
+import { RelockNote, StageTag } from "@/components/widgets";
 import { Card, Section, SymBadge } from "@/components/ui";
 
 export default function Trades() {
@@ -28,6 +28,7 @@ export default function Trades() {
                   <div className="flex items-center gap-3"><SymBadge sym={x.sym} /><div className="min-w-0 flex-1"><p className="text-xs font-semibold text-mute">{x.side === "Apply IPO" ? "IPO" : x.side}</p><h3 className="text-lg">{x.sym}</h3></div><StageTag t={x} /></div>
                   <p>{x.qty ?? "?"} {x.kind === "Bond" ? "units" : "sh"}{x.price ? ` @ ${inr(x.price, 2)}` : ""}{x.qty && x.price ? ` · ${inr(x.qty * x.price)}` : ""}</p>
                   {x.note && <p className="mute">{x.note}</p>}
+                  {!sell && <RelockNote sym={x.sym} />}
                   <div className="mt-auto flex flex-wrap gap-2">
                     <button className="btn btn-sm btn-pri" onClick={() => act.advance(x)}>{nextLabel(tradeInfo(x).st, pre)}</button>
                     <button className="btn btn-sm" onClick={() => act.trade(x)}>Edit</button>
@@ -54,10 +55,10 @@ export default function Trades() {
       </div>
     )}
     <Section eyebrow="Pipeline" title="Buying" action={<button className="btn btn-pri" onClick={() => act.trade()}>New trade</button>}>
-      <p className="mute mb-4 max-w-3xl">{pre ? <>Move each trade along as you go: Planned, then Pre-cleared (on your office laptop), then Order entered in Kite, then Executed. Executed adds the lot to Holdings and starts the {cfg(items).holdDays}-day clock. Approval is same-day, so a trade still open after its clearance day is flagged.</> : <>Move each trade along as you go: Planned, then Order entered in Kite, then Executed. Executed adds the lot to Holdings{cfg(items).holdDays > 0 ? ` and starts the ${cfg(items).holdDays}-day clock` : ""}.</>}</p>
+      <p className="mute mb-4 max-w-3xl">{pre ? <>Move each trade along as you go: Planned, then Pre-cleared (on your office laptop), then Order entered in Kite, then Executed. Executed adds the lot to Holdings and starts the {cfg(items).holdDays}-day clock for every share of that stock, including ones you already held. Approval is same-day, so a trade still open after its clearance day is flagged.</> : <>Move each trade along as you go: Planned, then Order entered in Kite, then Executed. Executed adds the lot to Holdings{cfg(items).holdDays > 0 ? ` and starts the ${cfg(items).holdDays}-day clock` : ""}.</>}</p>
       {board(false)}
     </Section>
-    <Section eyebrow="Pipeline" title="Selling"><p className="mute mb-4">Start a sale from Holdings.{cfg(items).holdDays > 0 ? " Only shares past the lock can be sold." : ""}</p>{board(true)}</Section>
+    <Section eyebrow="Pipeline" title="Selling"><p className="mute mb-4">Start a sale from Holdings.{cfg(items).holdDays > 0 ? " A stock can be sold only once the lock from its latest buy is over." : ""}</p>{board(true)}</Section>
     {done.length > 0 && <Section title="Done">
       <div className="panel">{done.map((x) => (
         <div key={x.id} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 border-b border-line py-3 last:border-0"><SymBadge sym={x.sym} size="size-8" />

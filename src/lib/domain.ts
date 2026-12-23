@@ -17,10 +17,26 @@ export const px = (items: Items, sym: string) => {
   return p && p.type === "px" ? p.ltp : null;
 };
 
-export function lotInfo(items: Items, l: Pick<Lot, "date">) {
-  const c = cfg(items), t = today();
-  const el = addD(l.date, c.holdDays), lt = addD(addY(l.date, 1), 1);
-  return { el, lt, left: diff(t, el), held: diff(l.date, t), ok: t >= el, ltcg: t >= lt };
+/** Latest buy of a stock among the shares still held. */
+export const lastBuy = (items: Items, sym: string) =>
+  openLots(items).reduce<string | null>((a, l) => (l.sym === sym && (!a || l.date > a) ? l.date : a), null);
+
+/** First day any share of a stock can be sold. The hold runs from its latest buy, so buying more locks the shares already held again. */
+export const unlockDate = (items: Items, l: Pick<Lot, "sym" | "date">) => addD(lastBuy(items, l.sym) || l.date, cfg(items).holdDays);
+
+/** Lock dates (`el`, `left`, `held`, `ok`) are for the whole stock; the long-term tax date (`lt`, `ltcg`) is for this lot. */
+export function lotInfo(items: Items, l: Pick<Lot, "sym" | "date">) {
+  const t = today(), last = lastBuy(items, l.sym) || l.date;
+  const el = unlockDate(items, l), lt = addD(addY(l.date, 1), 1);
+  return { last, el, lt, left: diff(t, el), held: diff(last, t), ok: t >= el, ltcg: t >= lt };
+}
+
+/** What buying more of a stock today does to the shares already held: null when there is no hold rule or none are held. */
+export function relock(items: Items, sym: string) {
+  const c = cfg(items), lots = openLots(items).filter((l) => l.sym === sym);
+  if (!(c.holdDays > 0) || !lots.length) return null;
+  const i = lotInfo(items, lots[0]);
+  return { held: lots.reduce((a, l) => a + l.qty, 0), free: i.ok, from: i.el, to: addD(today(), c.holdDays) };
 }
 
 export const STAGES: Stage[] = ["Planned", "Pre-cleared", "Order entered", "Executed"];
@@ -38,13 +54,13 @@ export const nextStage = (st: Stage, preclear = true) => { const s = stagesFor(p
 export const nextLabel = (st: Stage, preclear = true) => { const nx = nextStage(st, preclear); return nx === "Executed" ? "Executed" : "→ " + nx; };
 export const needsPreclear = (items: Items) => cfg(items).preclear !== false;
 
+/** Shares of a stock that can be sold on a date: all of them once the hold from the latest buy is over, otherwise none. */
 export function eligibleQty(items: Items, sym: string, date: string) {
-  let ok = 0, lock = 0, next: string | null = null;
-  for (const l of openLots(items).filter((l) => l.sym === sym)) {
-    const e = lotInfo(items, l).el;
-    if (date >= e) ok += l.qty; else { lock += l.qty; if (!next || e < next) next = e; }
-  }
-  return { ok, lock, next };
+  const c = cfg(items), lots = openLots(items).filter((l) => l.sym === sym);
+  // For a sale being recorded late, buys made after it neither count as held nor restart its hold.
+  const then = lots.filter((l) => l.date <= date), last = then.at(-1)?.date;
+  const qty = then.reduce((a, l) => a + l.qty, 0), next = last ? addD(last, c.holdDays) : null;
+  return next && date < next ? { ok: 0, lock: qty, next } : { ok: qty, lock: 0, next: null };
 }
 
 /** Matches a sale against open lots oldest first. Returns the writes to make and any unmatched quantity. */
@@ -65,9 +81,13 @@ export function fifoSell(items: Items, a: { sym: string; qty: number; price: num
 export interface UpcomingEvent { date: string; sym?: string; kind: string; note?: string; auto?: boolean; id?: string; /** Date not confirmed yet. */ expected?: boolean }
 export function events(items: Items): UpcomingEvent[] {
   const out: UpcomingEvent[] = [], t = today(), c = cfg(items);
+  const seen = new Set<string>();
   for (const l of openLots(items)) {
     const i = lotInfo(items, l);
-    if (!i.ok) out.push({ date: i.el, sym: l.sym, kind: "Sell-eligible", auto: true, note: `${l.qty} sh bought ${fd(l.date)} come out of the ${c.holdDays}-day lock` });
+    if (!i.ok && !seen.has(l.sym)) {
+      seen.add(l.sym);
+      out.push({ date: i.el, sym: l.sym, kind: "Sell-eligible", auto: true, note: `All ${eligibleQty(items, l.sym, t).lock} sh come out of the ${c.holdDays}-day lock (last bought ${fd(i.last)})` });
+    }
     if (!i.ltcg) out.push({ date: i.lt, sym: l.sym, kind: "Long-term", auto: true, note: `${l.qty} sh cross 12 months: gains taxed as LTCG instead of STCG` });
   }
   const own = all<DeskEvent>(items, "event");
@@ -88,12 +108,14 @@ export const plan = (items: Items) => items.get("plan") as Plan | undefined;
 
 export function kpis(items: Items) {
   const lots = openLots(items), c = cfg(items);
-  const locked = lots.filter((l) => !lotInfo(items, l).ok);
+  // One entry per stock, since a stock's shares unlock together.
+  const stocks = [...new Map(lots.map((l) => [l.sym, l])).values()];
+  const locked = stocks.filter((l) => !lotInfo(items, l).ok);
   const pending = all<Trade>(items, "clr").filter((x) => isOpen(tradeInfo(x).st));
   const next = locked.map((l) => ({ l, i: lotInfo(items, l) })).sort((a, b) => a.i.left - b.i.left)[0];
   let inv = 0, val = 0, miss = 0;
   for (const l of lots) { inv += l.qty * l.price; const p = px(items, l.sym); if (p) val += l.qty * p; else { val += l.qty * l.price; miss++; } }
-  return { lots, locked, pending, next, inv, val, miss, holdDays: c.holdDays };
+  return { lots, stocks, locked, pending, next, inv, val, miss, holdDays: c.holdDays };
 }
 
 export const IDEA_STATUS: Idea["status"][] = ["Watching", "Ready", "Bought", "Dropped"];
