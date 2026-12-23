@@ -35,8 +35,8 @@ export function LockRows({ lots }: { lots: Lot[] }) {
     return (
       <div key={l.sym}>
         <div className="mb-1.5 flex items-center justify-between gap-2">
-          <div className="flex items-center gap-2.5"><SymBadge sym={l.sym} size="size-8" /><b className="font-display">{l.sym}</b><span className="mute">{qty} sh{buys > 1 ? ` · last bought ${fds(i.last)}` : ""}</span></div>
-          {i.ok ? <Tag tone="ok" dot>Free since {fds(i.el)}</Tag> : <span className="text-sm"><b className="num text-base">{i.left}</b> <span className="text-mute">days · {fds(i.el)}</span></span>}
+          <div className="flex items-center gap-2.5"><SymBadge sym={l.sym} size="size-8" /><div className="leading-tight"><b className="font-display">{l.sym}</b> <span className="mute whitespace-nowrap">{qty} sh</span>{buys > 1 && <span className="block text-xs text-mute">last bought {fds(i.last)}</span>}</div></div>
+          {i.ok ? <Tag tone="ok" dot>Free since {fds(i.el)}</Tag> : <span className="flex-none text-sm"><b className="num text-base">{i.left}</b> <span className="text-mute">days · {fds(i.el)}</span></span>}
         </div>
         <div className="relative h-3 overflow-hidden rounded-full bg-panel2" title={`${i.held} of ${c.holdDays} days`}>
           <i className={cx("absolute inset-y-0 left-0 block origin-left animate-grow rounded-full", i.ok ? "bg-gradient-to-r from-[#10b981] to-[#4ade9b]" : "bg-gradient-to-r from-brand to-hot")}
