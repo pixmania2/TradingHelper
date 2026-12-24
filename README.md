@@ -4,7 +4,7 @@
 
 ### ▶ [Try the live demo](https://tradinghelper-nu.vercel.app/demo)
 
-No account needed. The demo walks you through the two-step sign-in (use code **`123456`**), then a guided tour of two sample investors. Everything runs on made-up data in your browser and nothing is saved.
+No account needed. The demo walks you through the two-step sign-in (use code **`123456`**), then a guided tour of three sample investors. Everything runs on made-up data in your browser and nothing is saved.
 
 ![Home with the guided tour, the long-term plan, and a portfolio review in dark mode](docs/screenshots/hero.png)
 
@@ -48,6 +48,8 @@ Trade desk sits next to the broker (Zerodha Kite in this case) and keeps all of 
 | Selling | Only once 60 days have passed since the latest buy of that stock, first-in first-out | Any time |
 | Morning notes | Plan check-ins: is the plan on track, what to do today | Brief on the symbols they hold |
 
+A third sample investor, "Meera", keeps her shares with a broker that has no sync: she uploads a holdings statement instead and gets the same review.
+
 Each user picks their situation in a short first-login onboarding. The rules are settings, not code paths, so the hold period and clearance validity can be changed any time.
 
 ### Features
@@ -56,8 +58,9 @@ Each user picks their situation in a short first-login onboarding. The rules are
 | --- | --- |
 | **Home** | Greeting, key numbers (locked stocks, free to sell, trades in progress, next unlock, overall return), "Needs your attention" cards, capital, the plan or review, and the next 30 days |
 | **Capital** | Add money or plan a withdrawal with a target date. The next morning's plan folds new money in, or shrinks to free cash by the date, picking sells that are past the lock with the least tax. With Kite linked, shows *actual* capital = invested + idle cash in the broker, and nudges you to fund the gap |
+| **Trade limit** | For firms that cap how often staff can trade: counts trades this quarter, shows how many are left and warns near the limit |
 | **Trades** | A board for buys and sells that moves each trade through its stages. Executed buys create lots; executed sells close lots FIFO and are blocked while locked. Trades left open past their same-day clearance are flagged |
-| **Holdings** | A dashboard: current value, invested, overall and today's P&L, booked P&L, what is free to sell, and an allocation bar. Each stock shows when it was bought, its P&L, weight and today's move. A stock unlocks as a whole, counted from its latest buy; every buy is its own lot with its short-to-long-term tax date. Record buys by hand, import a broker tradebook CSV, or sync from Kite. Closed trades are compared with the Nifty over the same period |
+| **Holdings** | A dashboard: current value, invested, overall and today's P&L, booked P&L, what is free to sell, and an allocation bar. Each stock shows when it was bought, its P&L, weight and today's move. A stock unlocks as a whole, counted from its latest buy; every buy is its own lot with its short-to-long-term tax date. Record buys by hand, import a broker tradebook CSV, or sync from Kite. With any other broker, upload the holdings statement as CSV: it is read on the device, matched to the right stocks and compared with the desk. Closed trades are compared with the Nifty over the same period |
 | **Health check** | Opens from Holdings. Stocks above your limit, sector weights against the Nifty 50 (index funds are split into what they hold), companies you own twice, and an estimate of what a 10% to 60% market fall would cost, including how much is locked |
 | **Ideas** | Your own ideas with thesis, entry, target and stop. Attach a PDF or notes as evidence (even private research): the text is read on the device and saved privately with the idea, and the next morning run checks it against public information and writes its verdict on the card |
 | **Research cards** | One card for every stock you hold, plan, have an idea on or follow: quality, growth, valuation and market-view scores, key numbers, analyst view, risks, how the levels were set, a one-year price chart and the next results date. Ask for a new or fresh card and the next morning run writes it |

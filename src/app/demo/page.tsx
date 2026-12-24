@@ -9,9 +9,11 @@ type Step = "pick" | "login" | "code";
 
 const PERSONAS: { id: Persona; name: string; who: string; shows: string[] }[] = [
   { id: "new", name: "Asha · new investor", who: "Works at a financial firm: every trade is pre-cleared and held at least 60 days.",
-    shows: ["A long-term plan with exact buys", "Pre-clearance pipeline and 60-day locks", "Capital, withdrawals and plan updates", "Returns vs Nifty 50 and tax before selling"] },
+    shows: ["A long-term plan with exact buys to accept or reject", "Pre-clearance, 60-day locks and a trade limit", "Research cards and an IPO calendar", "A scorecard of Claude's past calls"] },
   { id: "pro", name: "Ravi · seasoned investor", who: "Trades freely, no firm rules. Has a large existing portfolio.",
-    shows: ["Weekly portfolio review: hold, add, trim, exit", "New ideas that fit his profile", "Importing holdings from Kite", "Returns vs Nifty 50 and tax on each holding"] },
+    shows: ["Weekly review: what to add, trim or exit", "Claude's replies when he turns a call down", "Holdings and idle cash from Zerodha Kite", "Health check: what a market fall would cost"] },
+  { id: "csv", name: "Meera · another broker", who: "Careful, long-term investor. Her shares are not with Zerodha.",
+    shows: ["Uploading a holdings statement (CSV)", "A review tuned to low risk and dividends"] },
 ];
 
 /** Fake QR: a fixed pattern, clearly labelled as a demo. */

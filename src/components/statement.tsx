@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useDesk } from "@/lib/store";
 import { openLots } from "@/lib/domain";
 import { addD, fd, inr, num, today } from "@/lib/format";
+import { DEMO_STATEMENT, demoSymbol } from "@/lib/demo";
 import { parseStatement, type StatementRow } from "@/lib/holdings";
 import type { Item, Lot } from "@/lib/types";
 import { cx, SymBadge, Tag } from "./ui";
@@ -26,7 +27,7 @@ export function StatementPanel() {
   const [date, setDate] = useState(addD(today(), -400));
   const last = items.get("statement_sync") as unknown as { at: string; file?: string; count?: number } | undefined;
 
-  const read = async (f: File) => {
+  const read = async (f: Pick<File, "name" | "text">) => {
     setErr(""); setRows(null); setSkipped([]); setFile(f.name);
     if (/\.(xlsx?|pdf)$/i.test(f.name)) { setErr("This is an Excel or PDF file. Open it and use Save As (or Download as) CSV, then upload the CSV."); return; }
     const r = parseStatement(await f.text());
@@ -34,7 +35,8 @@ export function StatementPanel() {
     setSkipped(r.skipped);
     let list = r.rows;
     const need = list.filter((x) => !x.sym && (x.isin || x.name));
-    if (need.length && !demo) {
+    if (demo) list = list.map((x) => (x.sym ? x : { ...x, sym: demoSymbol(x.isin) }));
+    else if (need.length) {
       setBusy(true);
       try {
         const res = await fetch("/api/market/resolve", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ items: need.map((x) => ({ isin: x.isin, name: x.name })) }) });
@@ -92,6 +94,7 @@ export function StatementPanel() {
         </label>
       </div>
       {!rows && <p className="mute mt-3">Download the holdings statement from your broker&apos;s app or website as CSV and upload it here, once a month or after you buy or sell. It&apos;s read on this phone; only the stock, quantity and prices are saved.{last ? ` Last updated ${fd(last.at.slice(0, 10))}.` : ""}</p>}
+      {!rows && demo && <button className="btn btn-sm mt-3" onClick={() => void read({ name: DEMO_STATEMENT.name, text: async () => DEMO_STATEMENT.text })}>Try a sample statement →</button>}
       {err && <p className="mt-3 rounded-xl bg-hotsoft px-3 py-2 text-sm font-semibold text-hot" role="alert">{err}</p>}
       {rows && <div className="mt-4 grid gap-4 animate-rise">
         <div>

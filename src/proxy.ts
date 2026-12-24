@@ -25,7 +25,7 @@ export async function proxy(request: NextRequest) {
   // /demo is public. With its cookie (and no real session) the desk pages run on sample data held in the
   // browser; the demo never reaches the database or Kite.
   if (path === "/demo") return signedIn && twoStep ? go("/") : response;
-  const demo = !signedIn && /(?:^|;\s*)td-demo=(new|pro)/.test(request.headers.get("cookie") || "");
+  const demo = !signedIn && /(?:^|;\s*)td-demo=(new|pro|csv)/.test(request.headers.get("cookie") || "");
   if (demo && path.startsWith("/api/")) return NextResponse.json({ error: "Not available in the demo." }, { status: 401 });
   if (demo && path !== "/mfa") return response;
   if (signedIn && !twoStep && path !== "/mfa") return path.startsWith("/api/") ? NextResponse.json({ error: "Finish two-step sign-in first." }, { status: 401 }) : go("/mfa");
