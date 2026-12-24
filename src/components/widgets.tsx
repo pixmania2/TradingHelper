@@ -74,13 +74,13 @@ const ScoreLink = () => <Link href="/scorecard" className="mt-4 inline-block tex
 
 function Calls({ list, date }: { list?: Advice["actions"]; date: string }) {
   if (!list?.length) return null;
-  return <><p className="eyebrow mt-5 mb-2">Calls</p><div className="grid gap-2">{list.map((x, i) => (
+  return <div data-tour="calls" className="scroll-mt-20"><p className="eyebrow mt-5 mb-2">Calls</p><div className="grid gap-2">{list.map((x, i) => (
     <div key={i} className="flex items-start gap-3 rounded-2xl bg-panel p-3">
       <SymBadge sym={x.sym} size="size-9" />
       <div className="min-w-0 flex-1"><div className="flex flex-wrap items-center gap-2"><b>{x.sym}</b><Tag tone={CALL_TONE[x.call]}>{x.call}</Tag></div><p className="mt-0.5 text-sm text-mute">{x.reason}</p>
         {(x.call === "Buy" || x.call === "Add") && <RelockNote sym={x.sym} />}
         {x.call !== "Hold" && <Decide src="call" sym={x.sym} call={x.call} recDate={x.since || date} />}</div>
-    </div>))}</div></>;
+    </div>))}</div></div>;
 }
 
 export function PlanSection() {
